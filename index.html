@@ -633,7 +633,8 @@
       @media (prefers-color-scheme: dark){ .auto-badge{ background:#38121b; color:#cf8b98; } }
       .sess-chip.saa{ background:#f6e8ea; color:#5e1a28; }
       .sess-chip.sal{ background:#fdeed3; color:#8a5a00; }
-      @media (prefers-color-scheme: dark){ .sess-chip.saa{ background:#38121b; color:#cf8b98; } .sess-chip.sal{ background:#403311; color:#f2cd7e; } }
+      .sess-chip.sax{ background:#fbe0e4; color:#93303f; }
+      @media (prefers-color-scheme: dark){ .sess-chip.saa{ background:#38121b; color:#cf8b98; } .sess-chip.sal{ background:#403311; color:#f2cd7e; } .sess-chip.sax{ background:#402027; color:#f2a3ae; } }
       .geo-set-row{ display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px dashed var(--app-line); font-size:13.5px; }
       .geo-set-row:last-of-type{ border-bottom:0; }
       .geo-set-row .gs-name{ font-weight:700; }
@@ -1862,7 +1863,7 @@
         border-radius:999px; padding:6px 12px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; }
       .map-others button.on{ background:var(--claret); border-color:var(--claret); color:#fff; }
 
-      /* Shibaura: map campus switcher (豊洲／大宮); real campus maps are pending (placeholder). The hero edit button sits in the empty right space of the course-detail hero and opens #sheet-edit-course (name + the same colour state as the detail's own colour panel). */
+      /* Shibaura: map campus switcher (豊洲／大宮); official campus maps. The hero edit button sits in the empty right space of the course-detail hero and opens #sheet-edit-course (name + the same colour state as the detail's own colour panel). */
       .map-campus-toggle{ display:flex; background:var(--app-line); border-radius:999px; padding:3px; margin-bottom:12px; }
       .map-campus-toggle button{ flex:1; border:0; background:transparent; border-radius:999px; padding:8px 6px; min-height:40px;
         font-weight:800; font-size:13.5px; color:var(--app-sub); cursor:pointer; font-family:inherit; }
@@ -3604,6 +3605,17 @@ html[data-appearance] #view-me, #view-me{ background:transparent !important; }
 .v2-sem-opt:active{ transform:scale(.98); }
 </style>
 <style id="topspace-fix">#view-tt{padding-top:6px !important;}#view-tt .next-strip{margin-top:8px !important;}#view-tt .tt .dh{padding:3px 0 !important;}</style>
+<style id="strip-reserve-fix">
+/* round80（2026-12-21）: 次の授業ストリップ非表示時にセルが伸びる問題。
+   hideStrip が display:none で潰すと占有高 37.11px が .tt-fill の
+   flex:1 グリッドに流れ込み、全時限セルが +8.94px（440×956実測）縦に
+   伸びていた。非表示時は visibility:hidden で場所を確保する
+   （renderNextStrip 側）。その際、空のストリップは本文行が無く
+   padding+border の 16px まで縮むので、表示時の実測高 37.11px
+   （padding 7+7 / border 1×2 / 本文行 21.11）を min-height で保証し、
+   表示・非表示どちらの状態でもグリッド寸法を不変に保つ。 */
+#view-tt .next-strip{ min-height:37.11px; box-sizing:border-box; }
+</style>
 <style id="week-grid-style">
 #view-day.day-flex > #day-week:not([hidden]){ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
 #week-grid{ flex:1 1 auto; min-height:0; display:flex; flex-direction:column; align-items:stretch; }
@@ -3987,7 +3999,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               <button class="abar-btn" id="btn-ttset" aria-label="時間割の設定を開く"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.51 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.24.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1z"/></svg></button>
             </div>
             <div id="announce-banner" hidden></div>
-            <div class="next-strip" style="display:none" aria-label="次の授業"><span class="ns-main" id="ns-main"></span><span class="ns-time" id="ns-time"></span><span class="geo-chip" id="geo-chip" role="status" aria-label="現在地：豊洲キャンパスにいます" hidden style="display:none"><i aria-hidden="true"></i>豊洲キャンパスにいます</span></div>
+            <div class="next-strip" style="display:none" aria-label="次の授業"><span class="ns-main" id="ns-main"></span><span class="ns-time" id="ns-time"></span><span class="geo-chip" id="geo-chip" role="status" aria-label="現在地：キャンパスにいます" hidden style="display:none"><i aria-hidden="true"></i>キャンパスにいます</span></div>
             <div class="tt-dash" id="tt-week-changes" hidden></div>
             <div class="tt-dash" id="tt-deadlines" hidden></div>
             <div class="tt" id="tt-grid" role="grid" aria-label="週間時間割"></div>
@@ -4027,6 +4039,18 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
        する（boot-gate が解除する。上限はスプラッシュ側3800ms）。
        スナップショットが描けた場合は下で解除する。 */
     window.__ttBootHold = true;
+    /* 起動高速化（2026-12-21 round76）：スナップショットが使えない起動でも、
+       このアカウントの端末内 fullstate（配置＋配置レコード）が完全なら、
+       本編の初回描画（端末内状態からの描画）はスナップショットと同等に
+       信頼できる。boot-gate がその描画を確認した時点でスプラッシュを
+       解除するための旗。uid マーカーが無い（ゲスト）場合は立てない。 */
+    try {
+      var __fsBoot = JSON.parse(localStorage.getItem("mikata-fullstate-v1::" + uid) || "null");
+      if (__fsBoot && __fsBoot.placed && Object.keys(__fsBoot.placed).length > 0 &&
+          __fsBoot.placedRecs && Object.keys(__fsBoot.placedRecs).length > 0) {
+        window.__ttLocalStateOk = true;
+      }
+    } catch (e) {}
     var raw = localStorage.getItem(key);
     if (!raw) return;
     var snap = JSON.parse(raw);
@@ -4042,11 +4066,12 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
       function p2(n){ return (n < 10 ? "0" : "") + n; }
       return mon.getFullYear() + "-" + p2(mon.getMonth() + 1) + "-" + p2(mon.getDate());
     })();
-    if (!snap.wk || snap.wk !== wkNow) {
-      try { window.__bootDiagSnap = { state: "stale", wk: snap.wk || null, codes: (snap.codes || []).length }; } catch (e) {}
-      try { localStorage.removeItem(key); } catch (e) {}
-      return;
-    }
+    /* 週の判定は版数・完全性の後へ回す（round76）：週だけが古くても、
+       版数（配置・配置順・日付つき変更・学期）が一致していれば時間割の
+       中身は同一なので、週バッジの差し替えは後続の実描画に任せて
+       スナップショットを即時表示する（従来は破棄して約4秒の
+       スプラッシュ保持になっていた＝週替わり月曜の初回起動）。 */
+    var snapWkStale = !snap.wk || snap.wk !== wkNow;
     /* 版数チェック（2026-12-10 step3）：週が合っていても、保存後に
        時間割データ（配置・配置順・日付つき変更・学期）が変わっていれば
        スナップショットは描かずに破棄する。課題など無関係な変更では
@@ -4109,6 +4134,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
       window.__ttBootIncomplete = true;
       return;
     }
+    if (snapWkStale) window.__ttSnapStaleWeek = true;
     window.__ttSnapDv = snap.dv;
     var g = document.getElementById("tt-grid");
     if (!g) return;
@@ -4123,7 +4149,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
     window.__ttBootHold = false;
     window.__ttSnapAt = Date.now();
     if (window.__bootMark) window.__bootMark("snap");
-    try { window.__bootDiagSnap = { state: "applied", wk: snap.wk || null, codes: (snap.codes || []).length }; } catch (e) {}
+    try { window.__bootDiagSnap = { state: snapWkStale ? "applied-stale-week" : "applied", wk: snap.wk || null, codes: (snap.codes || []).length }; } catch (e) {}
     window.__ttSnapUid = uid || "";
     window.__ttSnapCodes = snap.codes || [];
     window.__ttSnapHTML = snap.html;
@@ -4179,6 +4205,9 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
     mo.observe(g, { childList: true });
     var iv = setInterval(function(){
       if (done) return;
+      /* 週遅れスナップショット（round76）：本編の初回描画（今週の実データ
+         描画）が済んだら、プル完了を待たずにそちらへ渡す。 */
+      if (window.__ttSnapStaleWeek && window.__bootMarks && window.__bootMarks.bootDone) { lift(true); return; }
       if (window.__syncPullDone === true) { lift(true); return; }
       if (window.__fbAccount === null) { lift(true); return; }
       if (window.__fsUid && window.__fsUid !== window.__ttSnapUid) { lift(true); return; }
@@ -5462,31 +5491,11 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               <div class="map-frame" id="tabmap-frame-y">
                 <div class="map-stage" id="tabmap-stage">
                   <img src="map-toyosu.png" alt="芝浦工業大学 豊洲キャンパス ― 公式アクセスマップ">
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
+                  <div class="map-hl" data-bldg="t-koryu" style="left:18.4%;top:24.4%;width:24.8%;height:13.0%"></div>
+                  <div class="map-hl" data-bldg="t-kyoshitsu" style="left:46.1%;top:17.4%;width:35.7%;height:11.4%"></div>
+                  <div class="map-hl" data-bldg="t-kenkyu" style="left:63.1%;top:28.6%;width:18.6%;height:45.0%"></div>
+                  <div class="map-hl" data-bldg="t-honbu" style="left:16.4%;top:42.2%;width:14.2%;height:18.8%"></div>
+                  <div class="map-hl" data-bldg="t-honbu" style="left:29.8%;top:53.8%;width:10.3%;height:19.1%"></div>
                 </div>
                 <button type="button" class="map-zoom-btn" id="tabmap-zoom-open">⤢ 拡大表示</button>
               </div>
@@ -5512,20 +5521,20 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               <div class="map-frame">
                 <div class="map-stage" id="tabmap-stage-mejiro">
                   <img src="map-omiya.png" alt="芝浦工業大学 大宮キャンパス ― 公式キャンパスマップ">
-                  <div class="map-hl" data-mbldg="o8" style="left:42.6%;top:21.5%;width:3.6%;height:7.5%"></div>
-                  <div class="map-hl" data-mbldg="o6" style="left:46.6%;top:26.5%;width:3.6%;height:7.5%"></div>
-                  <div class="map-hl" data-mbldg="osent" style="left:50.2%;top:28.5%;width:4.6%;height:8.5%"></div>
-                  <div class="map-hl" data-mbldg="ogym2" style="left:55.2%;top:25.5%;width:4.2%;height:7.0%"></div>
-                  <div class="map-hl" data-mbldg="osaito" style="left:57.6%;top:33.5%;width:3.6%;height:7.5%"></div>
-                  <div class="map-hl" data-mbldg="olib" style="left:29.2%;top:37.5%;width:7.6%;height:17.0%"></div>
-                  <div class="map-hl" data-mbldg="osou" style="left:27.8%;top:52.0%;width:5.2%;height:9.0%"></div>
-                  <div class="map-hl" data-mbldg="o5" style="left:42.2%;top:48.5%;width:5.6%;height:11.0%"></div>
-                  <div class="map-hl" data-mbldg="o4" style="left:47.6%;top:56.5%;width:4.2%;height:8.0%"></div>
-                  <div class="map-hl" data-mbldg="okyodo" style="left:51.2%;top:59.5%;width:4.2%;height:7.5%"></div>
-                  <div class="map-hl" data-mbldg="o3" style="left:55.2%;top:54.5%;width:5.6%;height:10.5%"></div>
-                  <div class="map-hl" data-mbldg="o2" style="left:60.6%;top:51.5%;width:6.2%;height:11.5%"></div>
-                  <div class="map-hl" data-mbldg="okaikan" style="left:64.6%;top:41.5%;width:7.2%;height:13.5%"></div>
-                  <div class="map-hl" data-mbldg="oseikyo" style="left:75.6%;top:32.5%;width:6.2%;height:11.5%"></div>
+                  <div class="map-hl" data-mbldg="o8" style="left:45.6%;top:38.7%;width:1.9%;height:6.0%"></div>
+                  <div class="map-hl" data-mbldg="o6" style="left:47.8%;top:37.3%;width:3.4%;height:7.6%"></div>
+                  <div class="map-hl" data-mbldg="osent" style="left:51.4%;top:43.4%;width:5.3%;height:4.3%"></div>
+                  <div class="map-hl" data-mbldg="ogym2" style="left:58.2%;top:33.8%;width:4.5%;height:7.8%"></div>
+                  <div class="map-hl" data-mbldg="osaito" style="left:61.6%;top:48.2%;width:4.7%;height:6.6%"></div>
+                  <div class="map-hl" data-mbldg="olib" style="left:38.6%;top:57.2%;width:4.0%;height:6.9%"></div>
+                  <div class="map-hl" data-mbldg="osou" style="left:29.4%;top:43.9%;width:6.7%;height:15.6%"></div>
+                  <div class="map-hl" data-mbldg="o5" style="left:42.0%;top:47.9%;width:7.1%;height:9.8%"></div>
+                  <div class="map-hl" data-mbldg="o4" style="left:49.1%;top:48.5%;width:2.5%;height:9.6%"></div>
+                  <div class="map-hl" data-mbldg="okyodo" style="left:51.6%;top:47.9%;width:4.3%;height:10.2%"></div>
+                  <div class="map-hl" data-mbldg="o3" style="left:54.8%;top:59.3%;width:2.7%;height:12.1%"></div>
+                  <div class="map-hl" data-mbldg="o2" style="left:58.1%;top:58.8%;width:3.2%;height:9.7%"></div>
+                  <div class="map-hl" data-mbldg="okaikan" style="left:61.3%;top:61.2%;width:3.3%;height:5.1%"></div>
+                  <div class="map-hl" data-mbldg="oseikyo" style="left:70.9%;top:47.1%;width:5.3%;height:6.4%"></div>
                 </div>
                 <button type="button" class="map-zoom-btn" id="tabmap-zoom-open-mejiro">⤢ 拡大表示</button>
               </div>
@@ -5541,8 +5550,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                 <button type="button" data-tmbldg-btn="okaikan">大学会館</button>
                 <button type="button" data-tmbldg-btn="oseikyo">生協・食堂棟</button>
               </div>
-              <p class="map-mejiro-status" id="tabmap-mejiro-status">建物を選ぶと、場所と情報が表示されます。</p>
-              <p class="src-note">大宮キャンパスはシステム理工学部（1〜4年）、工学部・デザイン工学部（1・2年）の拠点です。出典：芝浦工業大学公式キャンパスマップ（建物の枠は公式イラスト上の目視トレースによる近似です）。9号館は公式マップで建物名の表示を確認できないため枠表示はありません。</p>
+              <p class="map-mejiro-status" id="tabmap-mejiro-status"></p>
               
             </div>
             <div class="map-full" id="tabmap-full" role="dialog" aria-modal="true" aria-label="キャンパスマップ拡大表示">
@@ -5743,7 +5751,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
 <div class="acard">
               <h3>出欠の自動記録（位置情報）</h3>
               <div id="geo-settings"></div>
-              <p class="src-note">位置情報は、この端末の中だけで「豊洲キャンパス付近にいるか」の判定と出欠の自動記録に使われます。座標がサーバーに送られたり、保存されたりすることはありません。友だちと位置を共有する機能もありません。</p>
+              <p class="src-note">位置情報は、この端末の中だけで「キャンパス（豊洲・大宮）付近にいるか」の判定と出欠の自動記録に使われます。座標がサーバーに送られたり、保存されたりすることはありません。友だちと位置を共有する機能もありません。</p>
             </div>
             </div>
           </div><!-- ============ 設定：テーマカラー ============ -->
@@ -6078,31 +6086,11 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
               <div class="map-frame">
                 <div class="map-stage" id="map-stage">
                   <img src="map-toyosu.png" alt="芝浦工業大学 豊洲キャンパス ― 公式アクセスマップ">
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
+                  <div class="map-hl" data-bldg="t-koryu" style="left:18.4%;top:24.4%;width:24.8%;height:13.0%"></div>
+                  <div class="map-hl" data-bldg="t-kyoshitsu" style="left:46.1%;top:17.4%;width:35.7%;height:11.4%"></div>
+                  <div class="map-hl" data-bldg="t-kenkyu" style="left:63.1%;top:28.6%;width:18.6%;height:45.0%"></div>
+                  <div class="map-hl" data-bldg="t-honbu" style="left:16.4%;top:42.2%;width:14.2%;height:18.8%"></div>
+                  <div class="map-hl" data-bldg="t-honbu" style="left:29.8%;top:53.8%;width:10.3%;height:19.1%"></div>
                 </div>
                 <button type="button" class="map-zoom-btn" id="map-zoom-open">⤢ 拡大表示</button>
               </div>
@@ -6121,20 +6109,20 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                 <div class="map-frame">
                   <div class="map-stage" id="map-stage-mejiro">
                     <img src="map-omiya.png" alt="芝浦工業大学 大宮キャンパス ― 公式キャンパスマップ">
-                  <div class="map-hl" data-mbldg="o8" style="left:42.6%;top:21.5%;width:3.6%;height:7.5%"></div>
-                  <div class="map-hl" data-mbldg="o6" style="left:46.6%;top:26.5%;width:3.6%;height:7.5%"></div>
-                  <div class="map-hl" data-mbldg="osent" style="left:50.2%;top:28.5%;width:4.6%;height:8.5%"></div>
-                  <div class="map-hl" data-mbldg="ogym2" style="left:55.2%;top:25.5%;width:4.2%;height:7.0%"></div>
-                  <div class="map-hl" data-mbldg="osaito" style="left:57.6%;top:33.5%;width:3.6%;height:7.5%"></div>
-                  <div class="map-hl" data-mbldg="olib" style="left:29.2%;top:37.5%;width:7.6%;height:17.0%"></div>
-                  <div class="map-hl" data-mbldg="osou" style="left:27.8%;top:52.0%;width:5.2%;height:9.0%"></div>
-                  <div class="map-hl" data-mbldg="o5" style="left:42.2%;top:48.5%;width:5.6%;height:11.0%"></div>
-                  <div class="map-hl" data-mbldg="o4" style="left:47.6%;top:56.5%;width:4.2%;height:8.0%"></div>
-                  <div class="map-hl" data-mbldg="okyodo" style="left:51.2%;top:59.5%;width:4.2%;height:7.5%"></div>
-                  <div class="map-hl" data-mbldg="o3" style="left:55.2%;top:54.5%;width:5.6%;height:10.5%"></div>
-                  <div class="map-hl" data-mbldg="o2" style="left:60.6%;top:51.5%;width:6.2%;height:11.5%"></div>
-                  <div class="map-hl" data-mbldg="okaikan" style="left:64.6%;top:41.5%;width:7.2%;height:13.5%"></div>
-                  <div class="map-hl" data-mbldg="oseikyo" style="left:75.6%;top:32.5%;width:6.2%;height:11.5%"></div>
+                  <div class="map-hl" data-mbldg="o8" style="left:45.6%;top:38.7%;width:1.9%;height:6.0%"></div>
+                  <div class="map-hl" data-mbldg="o6" style="left:47.8%;top:37.3%;width:3.4%;height:7.6%"></div>
+                  <div class="map-hl" data-mbldg="osent" style="left:51.4%;top:43.4%;width:5.3%;height:4.3%"></div>
+                  <div class="map-hl" data-mbldg="ogym2" style="left:58.2%;top:33.8%;width:4.5%;height:7.8%"></div>
+                  <div class="map-hl" data-mbldg="osaito" style="left:61.6%;top:48.2%;width:4.7%;height:6.6%"></div>
+                  <div class="map-hl" data-mbldg="olib" style="left:38.6%;top:57.2%;width:4.0%;height:6.9%"></div>
+                  <div class="map-hl" data-mbldg="osou" style="left:29.4%;top:43.9%;width:6.7%;height:15.6%"></div>
+                  <div class="map-hl" data-mbldg="o5" style="left:42.0%;top:47.9%;width:7.1%;height:9.8%"></div>
+                  <div class="map-hl" data-mbldg="o4" style="left:49.1%;top:48.5%;width:2.5%;height:9.6%"></div>
+                  <div class="map-hl" data-mbldg="okyodo" style="left:51.6%;top:47.9%;width:4.3%;height:10.2%"></div>
+                  <div class="map-hl" data-mbldg="o3" style="left:54.8%;top:59.3%;width:2.7%;height:12.1%"></div>
+                  <div class="map-hl" data-mbldg="o2" style="left:58.1%;top:58.8%;width:3.2%;height:9.7%"></div>
+                  <div class="map-hl" data-mbldg="okaikan" style="left:61.3%;top:61.2%;width:3.3%;height:5.1%"></div>
+                  <div class="map-hl" data-mbldg="oseikyo" style="left:70.9%;top:47.1%;width:5.3%;height:6.4%"></div>
                   </div>
                   <button type="button" class="map-zoom-btn" id="map-zoom-open-mejiro">⤢ 拡大表示</button>
                 </div>
@@ -6150,8 +6138,7 @@ html.app-standalone body{ overscroll-behavior:none; -webkit-touch-callout:none; 
                   <button type="button" data-mbldg-btn="okaikan">大学会館</button>
                   <button type="button" data-mbldg-btn="oseikyo">生協・食堂棟</button>
                 </div>
-                <p class="map-mejiro-status" id="map-mejiro-status">建物を選ぶと、場所と情報が表示されます。</p>
-                <p class="src-note">大宮キャンパスはシステム理工学部（1〜4年）、工学部・デザイン工学部（1・2年）の拠点です。出典：芝浦工業大学公式キャンパスマップ（建物の枠は公式イラスト上の目視トレースによる近似です）。9号館は公式マップで建物名の表示を確認できないため枠表示はありません。</p>
+                <p class="map-mejiro-status" id="map-mejiro-status"></p>
                 
               </div>
             </div>
@@ -7154,14 +7141,46 @@ window.__loadScriptOnce = function(src){
       /* 今週の週数：その学期の授業開始日（公式学年暦）を第1週の起点として、7日ごとに数える（開始曜日が週途中でも各曜日の第N回と一致する） */
       var TERM_STARTS = { spring: "2026-04-14", autumn: "2026-09-26" }; /* 芝浦工業大学 2026 春学期開始 4/14・秋学期開始 9/26（公式「学部 学年暦(2026年度)」で確認済み） */
       function curWeekFor(term){
+        /* 授業週カウント（2026-12-29 修正）：学期開始日からの暦週ではなく、
+           「授業日（月〜土のいずれか）が1日でもある週」だけを順に数える。
+           休業が週の途中から始まる週は、その週に授業日が残っていれば授業週
+           として数える（冬季休業は 12/24(木) 開始で、その週の月〜水は授業週。
+           丸ごと休業の週 12/28〜・1/4〜 は数えない）。休講日の判定は
+           NO_CLASS_DATES / isClassDay と同じ公式学年暦（学部 学年暦(2026年度)）：
+           春 4/14開始、秋 9/26開始。 */
         var s = TERM_STARTS[term] || TERM_STARTS[TT_TERM];
         if (!s) return 8;
         var p = s.split("-");
         var st = new Date(+p[0], +p[1] - 1, +p[2]);
         var nw = new Date();
         var td = new Date(nw.getFullYear(), nw.getMonth(), nw.getDate());
-        var w = Math.floor(Math.round((td - st) / 86400000) / 7) + 1;
-        return w < 1 ? 1 : w;
+        if (td < st) return 1;
+        var baseDow = (st.getDay() + 6) % 7; /* 月曜=0 */
+        var curOff = Math.floor(Math.round((td - st) / 86400000) / 7);
+        var count = 0;
+        for (var w = 0; w <= curOff; w++){
+          var has = false;
+          for (var k = 0; k < 7; k++){
+            var d = new Date(st.getFullYear(), st.getMonth(), st.getDate() + w * 7 + k);
+            var dow = (d.getDay() + 6) % 7;
+            if (dow === 6) continue;              /* 日曜は授業日でない */
+            if (w === 0 && k < baseDow) continue; /* 学期開始前の曜日 */
+            if (isClassDay(d)){ has = true; break; }
+          }
+          if (has) count++;
+        }
+        return count < 1 ? 1 : count;
+      }
+      function curWeekDisplayFor(c){
+        /* 授業計画パネルの「○週目」表示専用：授業週がその科目の計画回数を
+           超えたら計画回数で頭打ちにする（全14回の科目で「15週目」と出さない）。
+           計画が読めない場合は授業週そのまま。内部の週判定には使わない。 */
+        var w = curWeekFor(c && c.term);
+        try {
+          var n = sessionItems(c).length;
+          if (n > 0 && w > n) return n;
+        } catch (e) {}
+        return w;
       }
       var CUR_WEEK = 8; /* 旧互換のための残置。実際の週判定は curWeekFor(c.term) */
 
@@ -7484,6 +7503,7 @@ window.__loadScriptOnce = function(src){
                    場合はアプリ自体が byCode で1つに集約する既存仕様に合わせ、記録も開講単位で共有する。 */
       var attRec = {};
       var attDel = {};
+      var attBlock = {}; /* round82f: 本人が明示的に消した回（markAttDeleted だけが書く）。再判定で復活させない印。attDel（同期用 tombstone）とは分ける */
       var sessTs = {};   /* code -> { meetingIdx: 操作時刻 } 本人記録の操作時刻（保存時刻ではない） */
       function touchSess(code, idx){ if (!sessTs[code]) sessTs[code] = {}; sessTs[code][idx] = Date.now(); }
       function planMetaFor(c){
@@ -7574,6 +7594,14 @@ window.__loadScriptOnce = function(src){
       }
       function offeringKey(c){ return "u1|2026|" + c.term + "|" + c.code; }
       function meetingId(c, mi){ return offeringKey(c) + "#" + (mi + 1); }
+      /* round82f: 本人が記録のある回を明示的に「未記録」に戻したときの
+         削除印。collectAttRec は自動記録を材料（geoAutos）欠けでは
+         消さない代わりに、この attDel を見て削除を確定させる。 */
+      function markAttDeleted(code, idx){
+        var c = byCode(code); if (!c) return;
+        attDel[meetingId(c, idx)] = Date.now();
+        attBlock[meetingId(c, idx)] = Date.now();
+      }
       function collectAttRec(){
         var now = Date.now(), next = {}, __attUnresolved = {};
         Object.keys(sessState).forEach(function(code){
@@ -7590,7 +7618,11 @@ window.__loadScriptOnce = function(src){
           var mid = meetingId(c, d.sessIdx); if (next[mid]) return;
           next[mid] = { s: d.kind, src: "auto", ts: d.ts || now };
         });
-        Object.keys(attRec).forEach(function(mid){ if (!next[mid] && !attDel[mid]) attDel[mid] = now; });
+        /* round82f: 自動記録（src:"auto"）はこの再構築では tombstone
+           化しない（次の保持ブロックで引き継ぐ）。材料の geoAutos が
+           欠けた状態で保存が走っても、過去の自動記録が削除扱いに
+           ならないようにするため。本人記録は従来どおり。 */
+        Object.keys(attRec).forEach(function(mid){ if (!next[mid] && !attDel[mid] && !(attRec[mid] && attRec[mid].src === "auto")) attDel[mid] = now; });
         Object.keys(next).forEach(function(mid){ delete attDel[mid]; });
         /* カタログ未ロードで解決できなかった科目の記録は、削除扱いに
            せず従来の記録をそのまま保持する */
@@ -7600,6 +7632,17 @@ window.__loadScriptOnce = function(src){
             var parts = mid.slice(0, hp).split("|");
             if (parts[3] === code && !next[mid]){ next[mid] = attRec[mid]; delete attDel[mid]; }
           });
+        });
+        /* round82f: 再構築で拾えなかった自動記録は、明示削除
+           （markAttDeleted 由来の attDel が記録より新しい）でない
+           限り、そのまま保持する。これが「OFF→保存で過去の自動
+           記録が消える」経路の遮断点。 */
+        Object.keys(attRec).forEach(function(mid){
+          var rec = attRec[mid];
+          if (!next[mid] && rec && rec.src === "auto"){
+            var delTs = Math.max(attDel[mid] || 0, attBlock[mid] || 0);
+            if (!(delTs >= rec.ts)){ next[mid] = rec; delete attDel[mid]; }
+          }
         });
         attRec = next;
         return attRec;
@@ -7636,23 +7679,31 @@ window.__loadScriptOnce = function(src){
          no dedicated screen, no confirmation step. Appears only as: settings
          (My tab) and the detection chip (next-class strip). The student's own
          location is used ONLY on this device: while the setting is ON, the
-         browser's geolocation is asked whether the device is near Yotsuya
-         Campus, and presence during a class period is recorded as attendance
+         browser's geolocation is asked whether the device is on a
+         Shibaura campus (Toyosu or Omiya), and presence during a class
+         period is recorded as attendance
          ("a") in sessState — the same store and save path as a manual record.
          Coordinates are never sent to any server and never saved; only the
          attendance result is kept. A manual record always wins (auto-fill
          never overwrites an existing entry), and "no signal" never becomes
          an absence. ---------- */
       var geoEnabled = false; /* 初期値は OFF。本人が設定で ON にしたときだけ位置情報を使う */
-      var geoOnCampus = false; /* 直近の実測で豊洲キャンパス付近にいるか（geoKnown のときだけ意味を持つ） */
+      var geoOnCampus = false; /* 直近の実測でキャンパス（豊洲・大宮）付近にいるか（geoKnown のときだけ意味を持つ） */
+      var geoCampusName = "";   /* 直近の実測が内側だったキャンパス名（"豊洲" | "大宮" | ""） */
       var geoKnown = false;   /* 実測が1回でも成功したか。分かるまではチップを出さない */
       var geoLastCheck = 0;   /* 最後に実測した時刻（再チェック間隔の制御用） */
       var geoMsg = "";        /* 設定画面に出す理由メッセージ（許可拒否など） */
       var geoPerCourse = {}; /* code -> bool */
       var geoAutos = [];     /* 旧モック時代の自動表示用（互換のため残置。新規の自動記録は sessState に直接書く） */
-      /* 芝浦工業大学 大宮キャンパス（さいたま市見沼区深作307）の概略座標と判定半径。
-         座標はキャンパス中心の概略値で、精密な測量値ではない。 */
-      var GEO_CAMPUS = { lat: 35.9440, lon: 139.6770, radiusM: 500 }; /* 大宮キャンパス中心の概略値（豊洲キャンパスは未設定） */
+      /* 芝浦工業大学の実在キャンパスは豊洲・大宮の2つ（芝浦キャンパスは
+         2022年閉鎖）。座標は公式住所に基づく実測値（2026-12-29 検証）：
+         大宮＝埼玉県さいたま市見沼区深作307。公式住所のジオコーディング
+         （35.95176, 139.65343）と地点データ（35.9518, 139.6540 付近）が
+         一致し、敷地は南北約500m・東西約660mで主円が全体を覆う。
+         豊洲＝東京都江東区豊洲3-7-5 は GEO_BLDGS 側の円で覆う。
+         （旧値 35.9440, 139.6770 は実キャンパスから約2.3km東の住宅地を
+         指す概略値だったため廃止した。） */
+      var GEO_CAMPUS = { lat: 35.9518, lon: 139.6540, radiusM: 450 }; /* 大宮キャンパス中心（実測確認済み） */
       function geoDistanceM(lat1, lon1, lat2, lon2){
         var R = 6371000, rad = Math.PI / 180;
         var dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
@@ -7660,39 +7711,21 @@ window.__loadScriptOnce = function(src){
           Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
         return 2 * R * Math.asin(Math.sqrt(a));
       }
-      /* 出席判定エリア（2026-12-08 変更）：中心350m円だけだと東側の建物
-         （21・28号館など）が判定から漏れるため、マップの建物ハイライト
-         矩形（.map-hl[data-bldg]）の位置を MAP_GEO_BOX で実座標に投影した
-         建物ごとの円との和集合で判定する。各円の半径は、矩形の中心から
-         角までの距離＋GPS誤差マージン60m。中心円も残すので、従来「圏内」
-         だった場所が「圏外」になることはない。紀尾井坂ビルは地図の範囲
-         外だが、中心円と13・10号館の円に収まる位置にある。大宮
-         キャンパスには位置の基準データが無いため対象外（従来どおり）。 */
+      /* 出席判定エリア＝ GEO_CAMPUS（大宮）∪ GEO_BLDGS の全円。
+         豊洲キャンパスは1ブロックに建物が集まるため、公式キャンパス
+         マップ上の建物配置から置いた建物円（半径は建物＋GPS誤差
+         マージン込み）とブロック全体円で覆う。建物円の中心は公式
+         住所（豊洲3-7-5）のジオコーディング 35.66034, 139.79433 と
+         敷地ブロックの実測範囲（北東端は同住所、南西端は別住所になる
+         ことを逆ジオコーディングで確認）に基づく。
+         （旧データは上智・四ツ谷キャンパスの建物円の残置だったため
+         全量を芝浦の実在建物に置き換えた。2026-12-29） */
       var GEO_BLDGS = [
-        { bldg: "1", lat: 35.68202, lon: 139.73177, r: 225 },
-        { bldg: "2", lat: 35.68219, lon: 139.73058, r: 225 },
-        { bldg: "3", lat: 35.68259, lon: 139.73302, r: 225 },
-        { bldg: "4", lat: 35.68260, lon: 139.73425, r: 225 },
-        { bldg: "6", lat: 35.68634, lon: 139.73034, r: 255 },
-        { bldg: "7", lat: 35.68416, lon: 139.72959, r: 135 },
-        { bldg: "8", lat: 35.68367, lon: 139.73210, r: 125 },
-        { bldg: "9", lat: 35.68360, lon: 139.73364, r: 120 },
-        { bldg: "10", lat: 35.68343, lon: 139.73541, r: 150 },
-        { bldg: "11", lat: 35.68551, lon: 139.73673, r: 205 },
-        { bldg: "12", lat: 35.68372, lon: 139.72873, r: 135 },
-        { bldg: "13", lat: 35.68169, lon: 139.73539, r: 165 },
-        { bldg: "14", lat: 35.68421, lon: 139.73663, r: 130 },
-        { bldg: "15", lat: 35.68787, lon: 139.73110, r: 100 },
-        { bldg: "20", lat: 35.68234, lon: 139.73234, r: 165 },
-        { bldg: "21", lat: 35.68702, lon: 139.73684, r: 135 },
-        { bldg: "22", lat: 35.68508, lon: 139.73494, r: 175 },
-        { bldg: "23", lat: 35.68636, lon: 139.73534, r: 115 },
-        { bldg: "24", lat: 35.68649, lon: 139.73459, r: 115 },
-        { bldg: "25", lat: 35.68684, lon: 139.73596, r: 120 },
-        { bldg: "26", lat: 35.68650, lon: 139.73410, r: 105 },
-        { bldg: "27", lat: 35.68715, lon: 139.73636, r: 110 },
-        { bldg: "28", lat: 35.68687, lon: 139.73727, r: 190 },
-        { bldg: "29", lat: 35.68241, lon: 139.73363, r: 190 }
+        { bldg: "t-honbu", lat: 35.66016, lon: 139.79411, r: 130 },
+        { bldg: "t-koryu", lat: 35.66066, lon: 139.79416, r: 120 },
+        { bldg: "t-kyoshitsu", lat: 35.66081, lon: 139.79518, r: 130 },
+        { bldg: "t-kenkyu", lat: 35.66027, lon: 139.79544, r: 140 },
+        { bldg: "toyosu", lat: 35.66045, lon: 139.79475, r: 210 }
       ];
       function geoOnCampusAt(lat, lon){
         if (geoDistanceM(lat, lon, GEO_CAMPUS.lat, GEO_CAMPUS.lon) <= GEO_CAMPUS.radiusM) return true;
@@ -7701,6 +7734,16 @@ window.__loadScriptOnce = function(src){
           if (geoDistanceM(lat, lon, b.lat, b.lon) <= b.r) return true;
         }
         return false;
+      }
+      /* 内側のとき、どちらのキャンパスにいるか（表示用）。豊洲の円に
+         入っていれば豊洲、それ以外で GEO_CAMPUS（大宮）内なら大宮。 */
+      function geoCampusNameAt(lat, lon){
+        for (var i = 0; i < GEO_BLDGS.length; i++){
+          var b = GEO_BLDGS[i];
+          if (geoDistanceM(lat, lon, b.lat, b.lon) <= b.r) return "豊洲";
+        }
+        if (geoDistanceM(lat, lon, GEO_CAMPUS.lat, GEO_CAMPUS.lon) <= GEO_CAMPUS.radiusM) return "大宮";
+        return "";
       }
       var GEO_AUTO_LABEL = { a:"出席（自動記録）", l:"遅刻（自動記録）", x:"欠席（自動記録）" };
       function curIdxFor(c){
@@ -7717,6 +7760,44 @@ window.__loadScriptOnce = function(src){
         }
         return -1;
       }
+      /* 通年科目ヘルパー（上智 round82 系の前提）：芝浦の科目カタログには
+         通年科目が存在しない（開講時期30=通年は全て曜日・時限なしの実習系で
+         カタログ未収録。2026-12-29 実データで裏取り済み）。そのため
+         __ANNUAL は空とし、annualOf/annualRange は常に null、sessBounds は
+         全範囲を返す（＝従来の芝浦の集計範囲と同一の挙動）。 */
+      var __ANNUAL = {};
+      function annualOf(c){ return (c && __ANNUAL[c.code]) || null; }
+      function annualRange(c){
+        var a = annualOf(c); if (!a) return null;
+        return c.term === "autumn" ? { from: a.split, to: a.total } : { from: 0, to: a.split };
+      }
+      function sessBounds(c, total){ return annualRange(c) || { from: 0, to: total }; }
+      /* round 63: 粗い測位（accuracy > 250m）の救済判定。誤差円の全体が
+         判定円のどれか1つに収まるときだけ「確実にキャンパス内」とする。
+         誤差円が収まるなら中心は必ずその円の中にあるので、圏外の測位が
+         出席に化けることはなく、誤出席側の保護は一切弱まらない。逆に
+         収まらない粗い測位は「不明」として、滞在区間を開くことも閉じる
+         こともしない（従来は一律に破棄していたため、屋内の粗い測位しか
+         取れない日は証拠が丸ごと消えていた）。 */
+      function geoCertainlyInside(lat, lon, acc){
+        if (geoDistanceM(lat, lon, GEO_CAMPUS.lat, GEO_CAMPUS.lon) + acc <= GEO_CAMPUS.radiusM) return true;
+        for (var i = 0; i < GEO_BLDGS.length; i++){
+          var b = GEO_BLDGS[i];
+          if (geoDistanceM(lat, lon, b.lat, b.lon) + acc <= b.r) return true;
+        }
+        return false;
+      }
+      /* 測位1件の内外判定：true=内側、false=外側、null=不明（粗すぎて
+         断定できない）。通常精度（250m以下）は従来どおり中心位置で判定
+         する（誤差円を円内に要求する方式は屋内でほぼ全滅するため採ら
+         ない。round 63 監査の実測：建物中心の測位は誤差65mで100%、
+         100mで99%、165mでも89%が従来判定で内側に入る）。 */
+      function geoFixVerdict(lat, lon, acc){
+        if (typeof acc === "number" && acc > 250){
+          return geoCertainlyInside(lat, lon, acc) ? true : null;
+        }
+        return geoOnCampusAt(lat, lon);
+      }
       function autoRecordFor(code, sessIdx){
         for (var i=0;i<geoAutos.length;i++) if (geoAutos[i].code===code && geoAutos[i].sessIdx===sessIdx) return geoAutos[i];
         return null;
@@ -7724,7 +7805,7 @@ window.__loadScriptOnce = function(src){
       /* A session counts as auto-recorded under exactly the same condition the
          plan rendering uses: geo on globally and for this course. */
       function isAutoSess(code, sessIdx){
-        return geoEnabled && geoPerCourse[code] !== false && !!autoRecordFor(code, sessIdx);
+        return !!autoRecordFor(code, sessIdx);
       }
       function initGeo(){
         IN_TT.forEach(function(code){ geoPerCourse[code] = true; });
@@ -7770,7 +7851,7 @@ window.__loadScriptOnce = function(src){
            色だけでなく「キャンパス内／外」の文字も常に出す */
         chip.style.display = "";
         chip.hidden = false;
-        var state = "in", label = "豊洲キャンパス内";
+        var state = "in", label = geoCampusName ? geoCampusName + "キャンパス内" : "キャンパス内";
         if (!geoOnCampus){
           state = "out"; label = "キャンパス外";
           var d = new Date(); var mins = d.getHours() * 60 + d.getMinutes();
@@ -7939,12 +8020,16 @@ window.__loadScriptOnce = function(src){
       function applyGeoPosition(pos){
         /* 座標はこの判定にだけ使い、どこにも保存・送信しない */
         geoOnCampus = geoOnCampusAt(pos.coords.latitude, pos.coords.longitude);
+        geoCampusName = geoCampusNameAt(pos.coords.latitude, pos.coords.longitude);
         geoKnown = true;
         geoLastCheck = Date.now();
         /* 座標はマップ表示のためメモリにだけ保持する。保存・送信はしない */
         geoLastLat = pos.coords.latitude; geoLastLon = pos.coords.longitude; geoPermDenied = false;
         geoLastAccuracy = (typeof pos.coords.accuracy === "number") ? pos.coords.accuracy : null;
         geoFixFailed = false;
+        if (geoOnCampus){ if (!geoPresenceOn) geoPresenceSince = Date.now(); }
+        else geoPresenceSince = 0;
+        geoPresenceTs = Date.now(); geoPresenceOn = geoOnCampus;
         renderGeoChip();
         renderMapMe();
         maybeAutoRecordAttendance();
@@ -7958,20 +8043,434 @@ window.__loadScriptOnce = function(src){
         if (TODAY_IDX < 0) return;
         var pn = periodNow();
         if (pn === null) return;
+        var w = geoPeriodWindow(pn);
+        if (!w) return;
+        /* 判定基準はコマの開始時刻：開始時点でキャンパス内にいた
+           滞在だけが出席になる（開始後に着いた場合はここでは書かず、
+           保存プレゼンスの後追い判定に任せる）。 */
+        var since = geoPresenceSince || Date.now();
+        if (since <= w.start) geoJudgePeriodKind(pn, "a");
+      }
+      /* 1コマ分の自動記録判定（従来の maybeAutoRecordAttendance の本体）。
+         ガードは従来と完全同一：手動記録は上書きしない／本人が削除した
+         開催には書き戻さない／休講・オンデマンド・個別OFF・計画回数超過
+         は記録しない。欠席は絶対に自動記録しない（従来仕様）。 */
+      function geoJudgePeriod(pn){ return geoJudgePeriodKind(pn, "a"); }
+      function geoJudgePeriodKind(pn, kind){
+        if (!geoEnabled || TODAY_IDX < 0) return false;
         var c = courseAt(TODAY_IDX, pn);
-        if (!c || c.period === 7) return;
-        if (typeof isOnDemandRec === "function" && isOnDemandRec(c)) return; /* (bl) オンデマンド授業は位置情報で自動記録しない */
-        if (geoPerCourse[c.code] === false) return;
-        var ch = effChange(c.code, todayStr());
-        if (ch && ch.type === "cancel") return;
+        if (!c || c.period === 7) return false;
         var idx = meetingIdxToday(c, pn);
-        if (idx < 0) return;
-        if (planConf(c) === "rule" && idx >= meetingsTotal(c)) return; /* 計画回数を超える開催には書かない */
-        if (attDel[meetingId(c, idx)]) return; /* 本人が削除した開催には自動で書き戻さない */
-        if (sessState[c.code] && sessState[c.code][idx]) return;      /* 本人記録は上書きしない */
-        if (autoRecordFor(c.code, idx)) return;
-        geoAutos.push({ code: c.code, sessIdx: idx, kind: "a", why: "geo", ts: Date.now() });
+        if (idx < 0) return false;
+        return geoJudgeRecord(c, todayStr(), idx, kind);
+      }
+      /* round 61: 任意の日付の開催1件に対する記録本体。ガードは従来の
+         geoJudgePeriodKind と完全同一（手動記録は上書きしない／本人が
+         削除した開催には書き戻さない／休講・オンデマンド・個別OFF・
+         計画回数超過は記録しない）。ds は対象日の YYYY-MM-DD、idx は
+         meetingIdxForDate の結果。過去日の遡及判定からも使う。 */
+      function geoJudgeRecord(c, ds, idx, kind){
+        if (!geoEnabled) return false;
+        if (!c || c.period === 7) return false;
+        if (typeof isOnDemandRec === "function" && isOnDemandRec(c)) return false; /* (bl) オンデマンド授業は位置情報で自動記録しない */
+        if (geoPerCourse[c.code] === false) return false;
+        var ch = effChange(c.code, ds);
+        if (ch && ch.type === "cancel") return false;
+        if (planConf(c) === "rule"){ var __gb = sessBounds(c, meetingsTotal(c)); if (idx < __gb.from || idx >= (annualOf(c) ? __gb.to : meetingsTotal(c))) return false; } /* 計画回数を超える開催には書かない（通年はこの学期の範囲） */
+        if (attBlock[meetingId(c, idx)]) return false; /* 本人が明示的に消した開催には自動で書き戻さない（round82f: attDel だけの回は証拠があれば再判定で復活できる） */
+        if (sessState[c.code] && sessState[c.code][idx]) return false;      /* 本人記録は上書きしない */
+        if (autoRecordFor(c.code, idx)) return false;
+        geoAutos.push({ code: c.code, sessIdx: idx, kind: kind, why: "geo", ts: Date.now() });
         __save();
+        return true;
+      }
+      /* ---------- round 53/55: 保存済みプレゼンスによる再判定 ----------
+         従来は「測位が届いた瞬間」にしか判定せず、入場が授業開始より
+         前だと空振りし、アプリを閉じている間の再判定も無かった。
+         ネイティブ側が入場・測位・退場を端末内に保存する（CampusFence
+         getStoredPresence）ので、起動時・復帰時・プル完了時にそれを
+         読み直し、滞在区間（入場→退場）から該当コマを後追いで判定
+         する。保存レコードが正であり、イベント通知はヒントにすぎない。
+         処理したレコードは ackPresence で消す（未処理分は消えない
+         ので、途中で落ちても失われない）。
+         round 61: 判定対象を今日だけでなく過去14日分に広げ、ack は
+         「その日の開催をすべて判定済み」と言える古いレコードだけに
+         制限した（従来は回収のたびに全レコードを ack していたため、
+         その日の後続時限や過去日の判定に必要な証拠まで消えていた）。
+         判定の条件は下の geoJudgeStartTimes（開始時刻での在否、
+         出席も欠席も自動記録）。退場レコードが無い区間の終端は
+         「最後にキャンパス内と実測できた時刻＋60分」までとし、
+         それ以上は推測で延ばさない（退場を取りこぼした場合の
+         上限）。座標は判定にだけ使い、保存・送信しない。 */
+      var geoPresenceTs = 0;   /* 最後にキャンパス内と実測できた時刻 */
+      var geoPresenceOn = false;
+      var geoPresenceSince = 0; /* 現在の滞在の開始時刻（連続したキャンパス内の最初の実測） */
+      var GEO_PRESENCE_LEAD_MS = 60 * 60 * 1000;
+      function geoPeriodWindow(pn){
+        return geoPeriodWindowOn(new Date(), pn);
+      }
+      /* round 61: 任意の日付 d における時限 pn の開始・終了時刻。 */
+      function geoPeriodWindowOn(d, pn){
+        var p = null;
+        for (var i = 0; i < PERIODS.length; i++) if (PERIODS[i].n === pn) p = PERIODS[i];
+        if (!p) return null;
+        return {
+          start: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, p.sm).getTime(),
+          end: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, p.em).getTime()
+        };
+      }
+      /* 滞在区間 iv = {start, lastInside, end}。end が実退場の時刻。
+         end が無い区間の有効終端は lastInside + 60分（かつ現在時刻
+         以下）。区間とコマが重なれば出席の証拠になる。 */
+      function geoStayOverlapsPeriod(iv, pn){
+        var w = geoPeriodWindow(pn);
+        if (!w) return false;
+        var endEff = (iv.end != null) ? iv.end : Math.min(Date.now(), iv.lastInside + GEO_PRESENCE_LEAD_MS);
+        return iv.start < w.end && endEff > w.start;
+      }
+      /* ---------- round 55 最終仕様：開始時刻での在否判定 ----------
+         判定基準は各コマの開始時刻 T。その時点でキャンパス内に
+         いれば出席、いなければ欠席（どちらも自動記録する）。
+         - 出席：滞在区間が T を含む（開始前に着いて T まで滞在、
+           または T 時点で滞在中）。
+         - 欠席：T を含む滞在が無く、かつ T 以前のプレゼンス証拠が
+           今日分として存在し、許可が「常に許可」でフェンスが
+           有効な場合だけ（データが無い／信頼できない場合は書か
+           ない）。開始後・終了前の入場（遅刻入場）も、既存の遅刻
+           ルールが無いため欠席として記録する。
+         - 本人記録・削除済み・休講・オンデマンド・個別OFF・計画
+           回数のガードは geoJudgePeriodKind 側で従来どおり。 */
+      function geoAbsentTrustOK(){
+        return nativeFenceAuth === "always";
+      }
+      function geoJudgeStartTimes(intervals, evidenceTimes){
+        if (TODAY_IDX < 0) return;
+        geoJudgeStartTimesForDate(todayStr(), intervals, evidenceTimes);
+      }
+      /* round 61: 遡及判定の対象期間（日数）。この期間内の未判定の開催は
+         起動時・復帰時の回収でまとめて判定する。 */
+      var GEO_LOOKBACK_DAYS = 14;
+      /* 指定した日付 ds（YYYY-MM-DD）の全時限を開始時刻基準で判定する。
+         intervals / evidenceTimes は「その日」のものだけを渡すこと
+         （欠席の証拠はその日の分だけを使う。他の日の証拠で欠席を
+         書くことは絶対にしない）。判定基準・ガードは従来と同一。 */
+      function geoJudgeStartTimesForDate(ds, intervals, evidenceTimes){
+        if (!geoEnabled) return;
+        var d = parseDateStr(ds);
+        if (!d) return;
+        var dow = (d.getDay() + 6) % 7; /* 月=0 … 日=6（日曜は授業なし） */
+        var now = Date.now();
+        var ev = evidenceTimes || [];
+        PERIODS.forEach(function(p){
+          var w = geoPeriodWindowOn(d, p.n);
+          if (!w) return;
+          var T = w.start, E = w.end;
+          if (T > now) return; /* 未来のコマはまだ判定しない */
+          var c = courseAt(dow, p.n);
+          if (!c || c.period === 7) return;
+          var covered = false, lateEntry = false;
+          (intervals || []).forEach(function(iv){
+            var endEff = (iv.end != null) ? iv.end : Math.min(now, iv.lastInside + GEO_PRESENCE_LEAD_MS);
+            if (iv.start <= T && endEff >= T) covered = true;
+            if (iv.start > T && iv.start <= E) lateEntry = true;
+          });
+          var idx = meetingIdxForDate(c, ds);
+          if (idx < 0) return;
+          if (covered){ geoJudgeRecord(c, ds, idx, "a"); return; }
+          if (!geoAbsentTrustOK()) return;
+          var evidenceBeforeT = ev.some(function(t){ return t <= T; });
+          if (!evidenceBeforeT && !lateEntry) return; /* T についてその日のデータが無い */
+          geoJudgeRecord(c, ds, idx, "x");
+        });
+      }
+      var presenceDrainBusy = false;
+      var presenceDrainRetries = 0;
+      var presenceLateRetries = 0;
+      /* ---------- round 58 クラッシュ監査：バックグラウンド起動時の遅延 ----------
+         フェンス／SLC で終了状態から再起動された場合、WebView は
+         hidden（背面）のまま起動する。その状態で保存プレゼンス回収＋
+         __ensureDetail（科目詳細の読み込み）＋CLMonitor 照合まで走ら
+         せると、OS のバックグラウンド実行時間の予算を超えて
+         watchdog に落とされることがある（「再起動時にたまに落ちる」
+         の正体候補）。記録自体はネイティブ側に保存済みで、回収を
+         遅らせても失われない（ack は判定後だけ）。そこで hidden の
+         間は回収・照合を遅延し、前面に出た時点で実行する（既存の
+         visibilitychange → fenceStart 経路でも同じ回収が走る）。 */
+      var geoDrainDeferred = false;
+      function geoDrainHidden(){
+        return typeof document !== "undefined" && document.visibilityState === "hidden";
+      }
+      function deferGeoDrainUntilVisible(){
+        if (geoDrainDeferred) return;
+        geoDrainDeferred = true;
+        var h = function(){
+          if (document.visibilityState !== "visible") return;
+          document.removeEventListener("visibilitychange", h);
+          geoDrainDeferred = false;
+          processStoredPresence();
+          reconcileMonitorState();
+        };
+        document.addEventListener("visibilitychange", h);
+      }
+      function processStoredPresence(){
+        if (!geoEnabled || presenceDrainBusy) return;
+        if (geoDrainHidden()){ deferGeoDrainUntilVisible(); return; }
+        var plugin = campusFencePlugin();
+        if (!plugin || typeof plugin.getStoredPresence !== "function") return;
+        /* suspect (4): 起動直後は配置レコード／カタログの復元が済んで
+           いないことがあり、その状態で判定すると空振りした上に ack で
+           レコードを失う。科目が読めるまで ack せず少し待って再試行。 */
+        if ((!COURSES || !COURSES.length) && presenceDrainRetries < 5){
+          presenceDrainRetries++;
+          setTimeout(processStoredPresence, 4000);
+          return;
+        }
+        presenceDrainBusy = true;
+        /* round 63: プラグインが応答を返さないまま固まると busy が
+           立ちっぱなしになり、以降の回収が全部黙って止まる。30秒で
+           busy を強制解除する（ack は finishDrain 経由でしか起きない
+           ため、解除しても証拠は失われない）。 */
+        setTimeout(function(){ presenceDrainBusy = false; }, 30000);
+        try {
+          plugin.getStoredPresence().then(function(res){
+            presenceDrainBusy = false;
+            var entries = (res && res.entries) || [];
+            if (!entries.length){
+              /* round 54 (b): 登録時 requestState の測位は起動直後の回収
+                 より後に保存されうる。空振りでも数回だけ間を置いて
+                 再回収し、この起動のうちに後追い判定まで進める。 */
+              if (presenceLateRetries < 3){
+                presenceLateRetries++;
+                setTimeout(processStoredPresence, presenceLateRetries === 1 ? 6000 : 10000);
+              }
+              return;
+            }
+            presenceLateRetries = 0;
+            var maxId = 0;
+            var intervals = [];
+            var evidenceTimes = [];
+            var curStay = null;
+            var sorted = entries.slice().sort(function(a, b){
+              return ((a && a.time) || 0) - ((b && b.time) || 0);
+            });
+            sorted.forEach(function(rec){
+              if (rec && typeof rec.id === "number" && rec.id > maxId) maxId = rec.id;
+              if (!rec) return;
+              var ts = (typeof rec.time === "number") ? rec.time : 0;
+              if (!ts) return;
+              evidenceTimes.push(ts); /* round 61: 全日分を集め、finishDrain で日ごとに仕分ける（従来は今日分だけだった） */
+              if (rec.kind === "exit"){
+                if (curStay){ curStay.end = ts; intervals.push(curStay); curStay = null; }
+                return;
+              }
+              if (rec.kind === "entry"){
+                if (!curStay) curStay = { start: ts, lastInside: ts, end: null };
+                return;
+              }
+              /* kind === "fix"（座標つき）だけが内外の実測証拠になる */
+              if (typeof rec.latitude !== "number" || typeof rec.longitude !== "number") return;
+              var verdict = geoFixVerdict(rec.latitude, rec.longitude, (typeof rec.accuracy === "number") ? rec.accuracy : null);
+              if (verdict === null) return; /* round 63: 粗すぎて内外が断定できない測位は、判定にも滞在の開閉にも使わない（時刻だけは上の evidenceTimes に残る） */
+              var on = verdict;
+              if (ts >= geoPresenceTs){
+                if (on){ if (!geoPresenceOn) geoPresenceSince = ts; }
+                else geoPresenceSince = 0;
+                geoPresenceTs = ts; geoPresenceOn = on;
+                geoLastLat = rec.latitude; geoLastLon = rec.longitude;
+                geoLastAccuracy = (typeof rec.accuracy === "number") ? rec.accuracy : null;
+                geoKnown = true; geoOnCampus = on; geoLastCheck = ts; geoPermDenied = false; geoCampusName = geoCampusNameAt(rec.latitude, rec.longitude);
+              }
+              if (on){
+                if (curStay) curStay.lastInside = ts;
+                else curStay = { start: ts, lastInside: ts, end: null };
+              } else if (curStay){
+                curStay.end = ts; intervals.push(curStay); curStay = null;
+              }
+            });
+            if (curStay) intervals.push(curStay);
+            var finishDrain = function(){
+              /* round 61: 証拠を日ごとに仕分けし、今日だけでなく遡及
+                 期間（14日）内の未判定の開催をすべて判定する。区間は
+                 開始日のバケツに入れ、日付をまたぐ区間は翌日のバケツ
+                 にも入れる。欠席の証拠は必ずその日の分だけを使う。 */
+              var nowMs = Date.now();
+              var lbDay = new Date(); lbDay.setHours(0, 0, 0, 0); lbDay.setDate(lbDay.getDate() - GEO_LOOKBACK_DAYS);
+              var lbStartMs = lbDay.getTime();
+              var dayIv = {}, dayEv = {};
+              intervals.forEach(function(iv){
+                var endEff = (iv.end != null) ? iv.end : Math.min(nowMs, iv.lastInside + GEO_PRESENCE_LEAD_MS);
+                var d0 = new Date(iv.start); d0.setHours(0, 0, 0, 0);
+                var d1 = new Date(endEff); d1.setHours(0, 0, 0, 0);
+                for (var t = d0.getTime(); t <= d1.getTime(); t += 86400000){
+                  if (t < lbStartMs) continue;
+                  var dsk = classDateStr(new Date(t));
+                  (dayIv[dsk] = dayIv[dsk] || []).push(iv);
+                }
+              });
+              evidenceTimes.forEach(function(ts){
+                if (ts < lbStartMs) return;
+                var dsk = classDateStr(new Date(ts));
+                (dayEv[dsk] = dayEv[dsk] || []).push(ts);
+              });
+              var dayKeys = {};
+              Object.keys(dayIv).forEach(function(k){ dayKeys[k] = 1; });
+              Object.keys(dayEv).forEach(function(k){ dayKeys[k] = 1; });
+              Object.keys(dayKeys).sort().forEach(function(ds){
+                geoJudgeStartTimesForDate(ds, dayIv[ds] || [], dayEv[ds] || []);
+              });
+              /* round 61: ack は「その日の開催をすべて判定済み」と言える
+                 レコードだけに限る。3日以上前の日（上の判定パスを通過
+                 済みで、遅れて届く CLMonitor イベントへの猶予も過ぎ
+                 た）のレコードだけを、挿入順の連続範囲で ack する。
+                 未判定の証拠・その日の後続時限に必要な証拠は消さない。 */
+              var ackDay = new Date(); ackDay.setHours(0, 0, 0, 0); ackDay.setDate(ackDay.getDate() - 3);
+              var ackCutoffMs = ackDay.getTime();
+              var ackUpTo = 0;
+              for (var ai = 0; ai < entries.length; ai++){
+                var recA = entries[ai];
+                if (!recA || typeof recA.id !== "number") continue;
+                var tsA = (typeof recA.time === "number") ? recA.time : 0;
+                if (!tsA) continue;
+                if (tsA < ackCutoffMs) ackUpTo = recA.id;
+                else break;
+              }
+              /* round 63: カタログ未ロードのまま回収が進んだ場合は判定が
+                 一件も成立していないので、古いレコードでも ack しない
+                 （次回カタログが読めた時点の回収で判定させる）。 */
+              if (ackUpTo > 0 && COURSES && COURSES.length && typeof plugin.ackPresence === "function"){
+                try { var ap = plugin.ackPresence({ upToId: ackUpTo }); if (ap && typeof ap.catch === "function") ap.catch(function(){}); } catch (e) {}
+              }
+              renderGeoChip(); renderMapMe();
+            };
+            /* suspect (4) の本体：計画回数ガード（planConf=rule）は
+               科目の plan（rich 由来）が読めていないと meetingsTotal=0 で
+               全コマを弾いてしまう。判定前に、対象コマの科目だけ
+               __ensureDetail で詳細（plan）を読み込んでから判定・ack
+               する。読み込みが終わるまで ack しないので、途中で落ちても
+               レコードは残る。 */
+            var codes = {};
+            (function(){
+              /* round 61: 遡及期間内の全日分について、判定対象になり
+                 うる科目の詳細を先読みする（従来は今日分だけ）。 */
+              var nowMs2 = Date.now();
+              for (var back = 0; back <= GEO_LOOKBACK_DAYS; back++){
+                var dd = new Date(); dd.setHours(0, 0, 0, 0); dd.setDate(dd.getDate() - back);
+                var dow2 = (dd.getDay() + 6) % 7;
+                PERIODS.forEach(function(p){
+                  var w = geoPeriodWindowOn(dd, p.n);
+                  if (!w || w.start > nowMs2) return;
+                  var c = courseAt(dow2, p.n);
+                  if (c) codes[c.code] = 1;
+                });
+              }
+            })();
+            var codeList = Object.keys(codes);
+            if (!codeList.length || typeof __ensureDetail !== "function"){ finishDrain(); return; }
+            var pending = codeList.length, finished = false;
+            var doneOne = function(){
+              if (finished) return;
+              if (--pending <= 0){ finished = true; finishDrain(); }
+            };
+            codeList.forEach(function(code){
+              try { __ensureDetail(code, doneOne); } catch (e) { doneOne(); }
+            });
+            setTimeout(function(){ if (!finished){ finished = true; finishDrain(); } }, 15000);
+          }, function(){ presenceDrainBusy = false; });
+        } catch (e) { presenceDrainBusy = false; }
+      }
+      /* round 55: CLMonitor（iOS 17+）の保存レコードとの照合。
+         アプリが終了している間に起きたキャンパス入場は、ネイティブ側が
+         イベントとして保持している。最後のイベントが「入場」で時刻が
+         今日なら、その時刻にキャンパス内にいたことの証拠として通常の
+         後追い判定（geoJudgePresenceAt）にかける。照合済みの入場時刻は
+         アカウント別に端末へ記録し、同じ入場で二重に判定しない。
+         プラグインが無い／未対応の OS では何もしない。 */
+      var clmonReconcileDone = false;
+      function reconcileMonitorState(){
+        if (clmonReconcileDone || !geoEnabled) return;
+        /* round 58: バックグラウンド起動中は照合も遅延する（理由は
+           deferGeoDrainUntilVisible のコメント参照）。照合済みフラグは
+           立てないので、前面に出た時に正しく再実行される。 */
+        if (geoDrainHidden()){ deferGeoDrainUntilVisible(); return; }
+        var plugin = campusFencePlugin();
+        if (!plugin || typeof plugin.getMonitorState !== "function") return;
+        clmonReconcileDone = true;
+        try {
+          plugin.getMonitorState().then(function(res){
+            if (!res) return;
+            var ts = (typeof res.time === "number") ? res.time : 0;
+            if (!ts) return;
+            /* round 61: 今日のイベントだけでなく、遡及期間（14日）内の
+               イベントをその日の判定に使う（従来は今日以外を捨てて
+               いたため、過去日の入場が証拠にならなかった）。 */
+            var evDay = new Date(ts); evDay.setHours(0, 0, 0, 0);
+            var lbDay2 = new Date(); lbDay2.setHours(0, 0, 0, 0); lbDay2.setDate(lbDay2.getDate() - GEO_LOOKBACK_DAYS);
+            if (evDay.getTime() < lbDay2.getTime() || ts > Date.now()) return;
+            var evDs = classDateStr(new Date(ts));
+            if (res.state !== "satisfied" && res.state !== "unsatisfied") return;
+            var isEntry = res.state === "satisfied";
+            var key = "mikata-clmon-reconciled-v1::" + (window.__fsUid || "guest");
+            var seen = 0;
+            try { seen = parseInt(localStorage.getItem(key) || "0", 10) || 0; } catch (e) {}
+            if (isEntry && ts <= seen) return;
+            var finishReconcile = function(){
+              if (isEntry){
+                try { localStorage.setItem(key, String(ts)); } catch (e) {}
+                geoJudgeStartTimesForDate(evDs, [{ start: ts, lastInside: ts, end: null }], [ts]);
+              } else {
+                /* 退場イベントだけがある：開始時刻より前の退場は
+                   「その時刻には外に出ていた」証拠として欠席判定に
+                   使う（信頼条件は geoJudgeStartTimesForDate 側）。 */
+                geoJudgeStartTimesForDate(evDs, [], [ts]);
+              }
+              /* 現在のプレゼンス状態も最新化しておく（保存プレゼンス回収） */
+              processStoredPresence();
+            };
+            /* 保存プレゼンス回収と同じ理由で、対象コマの科目の詳細
+               （計画回数ガード用）を読み込んでから判定する。読み込みが
+               終わるまで照合済みにしないので、途中で落ちても次回起動で
+               再照合できる。 */
+            var codes = {};
+            (function(){
+              /* round 61: イベント日の科目の詳細を先読みする。 */
+              var dE = new Date(ts);
+              var dowE = (dE.getDay() + 6) % 7;
+              PERIODS.forEach(function(p){
+                var w = geoPeriodWindowOn(dE, p.n);
+                if (!w || w.start > Date.now()) return;
+                var c = courseAt(dowE, p.n);
+                if (c) codes[c.code] = 1;
+              });
+            })();
+            var codeList = Object.keys(codes);
+            if (!codeList.length || typeof __ensureDetail !== "function"){ finishReconcile(); return; }
+            var pending = codeList.length, finished = false;
+            var doneOne = function(){
+              if (finished) return;
+              if (--pending <= 0){ finished = true; finishReconcile(); }
+            };
+            codeList.forEach(function(code){
+              try { __ensureDetail(code, doneOne); } catch (e) { doneOne(); }
+            });
+            setTimeout(function(){ if (!finished){ finished = true; finishReconcile(); } }, 15000);
+          }, function(){});
+        } catch (e) {}
+      }
+
+      /* 時限開始の再判定（フォアグラウンド中の補助）：直近のプレゼンス
+         が今日のものでキャンパス内なら、そのプレゼンス時刻がカバーする
+         コマを再判定する。保存レコード経由の後追い判定が本命で、これは
+         開いている間に時限が始まったケースを拾うためのもの。 */
+      function geoPeriodStartTick(){
+        if (!geoEnabled) return;
+        /* round 61: 主経路は保存プレゼンスの回収（端末に保存された
+           入場・退場・測位の区間から判定する）。プロセス内メモリの
+           geoPresenceSince は起動のたびにリセットされるため、それに
+           依存した判定だけでは開始時刻を跨いだ再起動で空振りした。 */
+        processStoredPresence();
+        if (!geoPresenceOn || !geoPresenceTs) return;
+        var since = geoPresenceSince || geoPresenceTs;
+        geoJudgeStartTimes([{ start: since, lastInside: geoPresenceTs, end: null }], [since]);
       }
       function geoRecheck(){
         if (!geoEnabled) return;
@@ -8001,16 +8500,14 @@ window.__loadScriptOnce = function(src){
          （maybeAutoRecordAttendance）は全方式で完全に同一。座標は
          判定にだけ使い、保存も送信もしない（B案のまま）。 ---------- */
       var CAMPUS_FENCES = [
-        /* 判定エリア（GEO_CAMPUS 円 ∪ GEO_BLDGS の全円）を覆う3つの円。
+        /* 判定エリア（GEO_CAMPUS 円 ∪ GEO_BLDGS の全円）を覆う円。
            フェンスは「アプリを起こすため」のものなので判定エリアより
            広くてよく、入った後の判定はワンショット実測で精密に行う。
-           各半径は、カバー対象の全円について dist(中心, 建物中心) +
-           建物半径 を満たす最小値＋目覚ましマージン40m で決めた。
-           導出と全棟カバーの検証: hidden-work/geofence-20261208/
-           harness-fence.js（GEO_BLDGS を変えたら再検証すること）。 */
-        { id: "campus-center", lat: 35.6847,  lon: 139.7323,  radiusM: 560 },
-        { id: "campus-east",   lat: 35.68684, lon: 139.73596, radiusM: 480 },
-        { id: "campus-south",  lat: 35.68259, lon: 139.73302, radiusM: 500 }
+           campus-center は豊洲（ネイティブの CLMonitor 条件がこの id を
+           使うため id は維持）、omiya-center は大宮。半径は各判定円＋
+           目覚ましマージン（2026-12-29 実測座標で再構成）。 */
+        { id: "campus-center", lat: 35.66045, lon: 139.79475, radiusM: 350 },
+        { id: "omiya-center", lat: 35.9518, lon: 139.6540, radiusM: 600 }
       ];
       var nativeGeoWatcherId = null;   /* Android watcher の id（従来どおり） */
       var nativeGeoStarting = false;
@@ -8096,10 +8593,12 @@ window.__loadScriptOnce = function(src){
           if (allowWebFallback) geoFetchPosition(false, true);
           return;
         }
-        if (typeof ev.accuracy === "number" && ev.accuracy > 250){
+        if (typeof ev.accuracy === "number" && ev.accuracy > 250 && !geoCertainlyInside(ev.latitude, ev.longitude, ev.accuracy)){
           /* 粗すぎる測位（おおよその位置のみ許可・屋内など）は出席判定・
              自動記録には使わない。ただしマップ表示には使う：捨てると
-             許可があっても「位置情報未取得です。」のまま固まってしまう。 */
+             許可があっても「位置情報未取得です。」のまま固まってしまう。
+             round 63: 誤差円全体が判定円に収まる（＝確実に内側の）粗い
+             測位だけはこの限りではなく、下の通常経路で判定に使う。 */
           geoLastLat = ev.latitude; geoLastLon = ev.longitude;
           geoLastAccuracy = ev.accuracy; geoPermDenied = false; geoFixFailed = false;
           renderMapMe();
@@ -8134,7 +8633,15 @@ window.__loadScriptOnce = function(src){
         if (!plugin) return;
         if (!geoEnabled) return;
         attachFenceListener(plugin);
-        if (nativeFenceStarted || nativeGeoStarting) return;
+        if (nativeFenceStarted || nativeGeoStarting){
+          /* suspect (2): WebView 再利用で fenceStart が早期 return すると
+             復帰時の回収が走らない。登録済みでも保存プレゼンスの回収と
+             （古ければ）ワンショット再要求は毎回行う。 */
+          processStoredPresence();
+          reconcileMonitorState();
+          if (nativeCurrentFixNeeded()) requestNativeCurrentFix(false);
+          return;
+        }
         nativeGeoStarting = true;
         try {
           plugin.registerFences({ regions: CAMPUS_FENCES }).then(function(res){
@@ -8143,7 +8650,17 @@ window.__loadScriptOnce = function(src){
             if (res && typeof res.status === "string"){ nativeFenceAuth = res.status; renderGeoSettings(); }
             /* 登録の非同期の間に設定が OFF にされたら、すぐ解除する */
             if (!geoEnabled) nativeGeoStop();
-            else drainPendingFenceFixes(plugin);
+            else {
+              drainPendingFenceFixes(plugin);
+              /* round 54: 登録時 requestState（キャンパス内にいれば入場
+                 扱い）で作られた保存プレゼンスは、起動時の回収より後に
+                 保存されうる。登録完了直後と少し遅れてもう一度回収し、
+                 強制終了などで入場イベントが届かなかった場合でも、この
+                 起動のうちに判定まで進める。 */
+              processStoredPresence();
+              reconcileMonitorState();
+              setTimeout(processStoredPresence, 6000);
+            }
           }, function(){
             nativeGeoStarting = false;
           });
@@ -8212,33 +8729,38 @@ window.__loadScriptOnce = function(src){
          位置情報の用途は、出欠の自動記録と「出席圏内かどうか」の表示だけ。
          追跡・履歴・位置共有はしない。座標はメモリ上だけに保持し、保存・
          送信は一切しない（従来方針どおり）。公式マップ画像は模式図のため
-         ピンの位置は目安。投影の対応付け：画像の範囲を豊洲キャンパス周辺
-         の緯度経度ボックス（lat 35.9395–35.9485 / lon 139.6725–139.6815、
-         約1km四方）とみなす等角投影。ボックスは、350m 判定円（直径700m）
-         が画像内に収まる大きさにした（約543m四方では円がはみ出す）。
-         キャンパス中心 GEO_CAMPUS は画像中央（50%, 50%）に対応する。 */
-      var MAP_GEO_BOX = { latMin: 35.9395, latMax: 35.9485, lonMin: 139.6725, lonMax: 139.6815 }; /* 大宮周辺（豊洲マップには建物矩形がないため、建物別の出席投影は大宮分のみ・未使用） */
+         ピンの位置は目安。投影はキャンパスごとに、そのイラストが描く
+         実範囲へ合わせたボックスで等角投影する（2026-12-29 実測）：
+         豊洲＝敷地ブロックと周辺道路・豊洲運河を含む範囲、大宮＝敷地
+         （南北約500m・東西約660m）が画像の内側約94%×84%を占める範囲。 */
+      var MAP_GEO_BOXES = {
+        toyosu: { latMin: 35.65935, latMax: 35.66125, lonMin: 139.79320, lonMax: 139.79630 },
+        omiya: { latMin: 35.94907, latMax: 35.95443, lonMin: 139.65026, lonMax: 139.65824 }
+      };
+      var MAP_GEO_BOX = MAP_GEO_BOXES.omiya; /* 互換デフォルト（大宮ボックス） */
       var geoLastLat = null, geoLastLon = null; /* 直近の実測（メモリのみ・保存しない） */
       var geoLastAccuracy = null; /* 直近の実測の精度(m)。250超は表示専用（出席判定に使わない） */
       var geoFixFailed = false;   /* 直近の明示測位が失敗した（未取得と区別して表示する） */
       var geoPermDenied = false;
-      function mapProject(lat, lon){
+      function mapProject(lat, lon, box){
+        var b = box || MAP_GEO_BOX;
         return {
-          x: (lon - MAP_GEO_BOX.lonMin) / (MAP_GEO_BOX.lonMax - MAP_GEO_BOX.lonMin) * 100,
-          y: (MAP_GEO_BOX.latMax - lat) / (MAP_GEO_BOX.latMax - MAP_GEO_BOX.latMin) * 100
+          x: (lon - b.lonMin) / (b.lonMax - b.lonMin) * 100,
+          y: (b.latMax - lat) / (b.latMax - b.latMin) * 100
         };
       }
       function mapZoneRect(){
-        var c = mapProject(GEO_CAMPUS.lat, GEO_CAMPUS.lon);
+        var box = MAP_GEO_BOXES.omiya;
+        var c = mapProject(GEO_CAMPUS.lat, GEO_CAMPUS.lon, box);
         var rad = GEO_CAMPUS.radiusM / 6371000;
         var dLat = rad * 180 / Math.PI;
         var dLon = rad / Math.cos(GEO_CAMPUS.lat * Math.PI / 180) * 180 / Math.PI;
-        var w = 2 * dLon / (MAP_GEO_BOX.lonMax - MAP_GEO_BOX.lonMin) * 100;
-        var h = 2 * dLat / (MAP_GEO_BOX.latMax - MAP_GEO_BOX.latMin) * 100;
+        var w = 2 * dLon / (box.lonMax - box.lonMin) * 100;
+        var h = 2 * dLat / (box.latMax - box.latMin) * 100;
         return { left: c.x - w / 2, top: c.y - h / 2, width: w, height: h, cx: c.x, cy: c.y };
       }
-      function mapPinPos(lat, lon){
-        var p = mapProject(lat, lon);
+      function mapPinPos(lat, lon, box){
+        var p = mapProject(lat, lon, box);
         var inside = p.x >= 0 && p.x <= 100 && p.y >= 0 && p.y <= 100;
         return { x: Math.min(98.5, Math.max(1.5, p.x)), y: Math.min(98.5, Math.max(1.5, p.y)), inside: inside };
       }
@@ -8246,7 +8768,7 @@ window.__loadScriptOnce = function(src){
         if (!geoEnabled) return "off";
         if (geoPermDenied) return "denied";
         if (geoLastLat === null || geoLastLon === null) return "nofix";
-        if (!mapPinPos(geoLastLat, geoLastLon).inside) return "far";
+        if (!mapPinPos(geoLastLat, geoLastLon, MAP_GEO_BOXES.toyosu).inside && !mapPinPos(geoLastLat, geoLastLon, MAP_GEO_BOXES.omiya).inside) return "far";
         return geoOnCampus ? "in" : "out";
       }
       function mapMeEls(stage){
@@ -8262,17 +8784,21 @@ window.__loadScriptOnce = function(src){
       }
       function renderMapMe(){
         var state = mapMeState();
-        ["tabmap-stage", "map-stage"].forEach(function(id){
+        ["tabmap-stage", "map-stage", "tabmap-stage-mejiro", "map-stage-mejiro"].forEach(function(id){
           var stage = document.getElementById(id);
           if (!stage) return;
+          var box = (id.indexOf("mejiro") >= 0) ? MAP_GEO_BOXES.omiya : MAP_GEO_BOXES.toyosu;
           var els = mapMeEls(stage);
           /* 2026-12-08: 判定エリアの円は表示しない（ユーザーの要望で
-             非表示化）。出席判定そのものは geoOnCampusAt で行う。 */
+             非表示化）。出席判定そのものは geoOnCampusAt で行う。
+             ピンは、そのステージのキャンパスの範囲内に実測がある
+             ときだけ、そのキャンパス用のボックスで投影して出す。 */
           els.zone.style.display = "none";
           if (state === "off" || state === "denied" || state === "nofix"){
             els.pin.style.display = "none";
           } else {
-            var pp = mapPinPos(geoLastLat, geoLastLon);
+            var pp = mapPinPos(geoLastLat, geoLastLon, box);
+            if (!pp.inside){ els.pin.style.display = "none"; return; }
             els.pin.style.display = "";
             els.pin.style.left = pp.x + "%"; els.pin.style.top = pp.y + "%";
             els.pin.classList.toggle("out", state !== "in");
@@ -8287,10 +8813,10 @@ window.__loadScriptOnce = function(src){
             (state === "denied" || (state === "off" && geoPermDenied)) ? "位置情報の許可がないため、現在地を表示できません。" :
             state === "off" ? "位置情報をONにすると現在地が表示されます（設定の「出欠の自動記録」）。" :
             state === "nofix" ? (geoFixFailed ? "位置情報を取得できませんでした。マップを開き直すと再試行します。" : "位置情報未取得です。") :
-            state === "far" ? "現在地はマップの範囲外です（出席圏外）。ピンは最寄りの端に表示しています。" :
+            state === "far" ? "現在地はマップの範囲外です（出席圏外）。" :
             (typeof geoLastAccuracy === "number" && geoLastAccuracy > 250) ? "現在地はおおよその位置です（精度が低いため出席判定には使いません）。" :
-            state === "in" ? "現在地：出席圏内（豊洲キャンパス内）です。" :
-            "現在地：出席圏外（豊洲キャンパスの外）です。";
+            state === "in" ? ("現在地：出席圏内（" + (geoCampusName ? geoCampusName + "キャンパス内" : "キャンパス内") + "）です。") :
+            "現在地：出席圏外（キャンパスの外）です。";
         }
         var sb = document.getElementById("tabmap-open-settings");
         if (sb) sb.hidden = !(state === "denied" || (state === "off" && geoPermDenied) ||
@@ -9160,16 +9686,18 @@ window.__loadScriptOnce = function(src){
       }
 
       /* ---------- campus map: tap a room chip → its building blinks ----------
-         A room token reads as building-floor: "6-502" = 6号館 5階 502教室,
-         "12-502" = 12号館, "紀-304" = 紀尾井坂ビル. The map is the official
+         芝浦の教室トークンは「大宮2号館1415」「豊洲教室棟301」のような
+         キャンパス名＋建物名＋番号が正本（下の芝浦分岐で解釈する）。
+         先頭の汎用分岐（"6-502" = 6号館 5階 502教室）は番号表記向けの
+         予備。The map is the official
          map image itself with % overlay highlights (see the v16 CSS note);
          only the building is located — no in-building floor plan is published
          officially, so the sheet says so instead of inventing one. */
       function parseRoomToken(tok){
         var raw = String(tok || "").replace(/[０-９Ａ-Ｚａ-ｚ]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); });
-        function bname(b){ return b === "紀" ? "紀尾井坂ビル" : b + "号館"; }
-        function bkey(b){ return b === "紀" ? "ki" : b; }
-        var m = raw.match(/^(\d{1,2}|紀)-(\d{3})$/);
+        function bname(b){ return b + "号館"; }
+        function bkey(b){ return b; }
+        var m = raw.match(/^(\d{1,2})-(\d{3})$/);
         if (m){
           var floor = parseInt(m[2].charAt(0), 10);
           /* (bx) 0始まりの3桁は階を断定せず教室番号のまま出す */
@@ -9177,19 +9705,19 @@ window.__loadScriptOnce = function(src){
           return { key:bkey(m[1]), token:tok, floor:floor, room:m[2], label:bname(m[1]) + " " + floor + "階 " + m[2] + "教室" };
         }
         /* (bx) 地下教室（2-B201 = 2号館 地下2階 01教室） */
-        var mb = raw.match(/^(\d{1,2}|紀)-B(\d{3})([A-C])?$/);
+        var mb = raw.match(/^(\d{1,2})-B(\d{3})([A-C])?$/);
         if (mb){
           var bf = parseInt(mb[2].charAt(0), 10);
           return { key:bkey(mb[1]), token:tok, floor:-bf, room:mb[2], label:bname(mb[1]) + " 地下" + bf + "階 " + mb[2].slice(1) + "教室" + (mb[3] || "") };
         }
         /* (bx) 末尾のクラス文字（9-054C など） */
-        var ms = raw.match(/^(\d{1,2}|紀)-(\d{3})([A-C])$/);
+        var ms = raw.match(/^(\d{1,2})-(\d{3})([A-C])$/);
         if (ms){
           var sf = parseInt(ms[2].charAt(0), 10);
           return { key:bkey(ms[1]), token:tok, floor:sf, room:ms[2], label:bname(ms[1]) + " " + (sf === 0 ? "" : sf + "階 ") + ms[2] + "教室" + ms[3] };
         }
         /* (bx) 4桁の教室番号（2-1415a など。階は断定しない） */
-        var m4 = raw.match(/^(\d{1,2}|紀)-(\d{4})([A-Za-z])?$/);
+        var m4 = raw.match(/^(\d{1,2})-(\d{4})([A-Za-z])?$/);
         if (m4){
           return { key:bkey(m4[1]), token:tok, floor:null, room:m4[2], label:bname(m4[1]) + " " + m4[2] + "教室" + (m4[3] ? m4[3].toUpperCase() : "") };
         }
@@ -9233,12 +9761,11 @@ window.__loadScriptOnce = function(src){
         /* (bx) 建物が特定できる施設名 */
         var mk = raw.match(/^(\d{1,2})-講堂$/);
         if (mk) return { key:mk[1], token:tok, floor:null, room:"", label:mk[1] + "号館 講堂" };
-        if (/^紀-体育館/.test(raw)) return { key:"ki", token:tok, floor:null, room:"", label:"紀尾井坂ビル 体育館" };
         return null;
       }
       /* Every room of a course: the effective (possibly changed) room first,
          then the rest named in the room text or — for group-split courses —
-         in the syllabus note (キリスト教学入門 II: 2-404／2-406／6-501／紀-304／紀-504). */
+         in the syllabus note (グループ別に複数教室が併記される科目). */
       function roomsOfCourse(c, effRoom){
         var seen = {}, out = [];
         function push(tok){ var p = parseRoomToken(tok); if (p && !seen[p.token]){ seen[p.token] = 1; out.push(p); } }
@@ -9250,10 +9777,10 @@ window.__loadScriptOnce = function(src){
         var roomToks = String(c.room || "").split(/[\s／\/、,]+/);
         if (roomToks[0] === effToks[0]) roomToks.forEach(push);
         if (c.note && c.note.indexOf("教室") >= 0){
-          (c.note.match(/(\d{1,2}|紀)-\d{3}/g) || []).forEach(push);
+          (c.note.match(/(\d{1,2})-\d{3}/g) || []).forEach(push);
         }
-        /* (bx) 教室欄の文章・括弧内に埋め込まれた教室番号も拾う（例：「火3・火4とも 9-053Ｃ」「史学科会議室（7-1011）」） */
-        (String(c.room || "").match(/(\d{1,2}|紀)-(?:B\d{3}|\d{3,4})[A-Ca-cＡ-Ｃａ-ｃ]?/g) || []).forEach(push);
+        /* (bx) 教室欄の文章・括弧内に埋め込まれた教室番号も拾う */
+        (String(c.room || "").match(/(\d{1,2})-(?:B\d{3}|\d{3,4})[A-Ca-cＡ-Ｃａ-ｃ]?/g) || []).forEach(push);
         return out;
       }
       var mapCtx = null; /* {code, rooms:[parsed…]} */
@@ -9360,7 +9887,7 @@ window.__loadScriptOnce = function(src){
         var st = document.getElementById("map-mejiro-status");
         if (st){
           if (mejiroSel && MEJIRO_INFO[mejiroSel]) st.innerHTML = MEJIRO_INFO[mejiroSel];
-          else st.textContent = "建物を選ぶと、場所と情報が表示されます。";
+          else st.textContent = "";
         }
       }
 
@@ -9606,11 +10133,18 @@ window.__loadScriptOnce = function(src){
            No next class: hide the strip. Attendance logic untouched. */
         var main = document.getElementById("ns-main"), time = document.getElementById("ns-time");
         if (!main || !time) return;
+        var strip = main.parentElement;
         var d = new Date(); var mins = d.getHours() * 60 + d.getMinutes();
         function hideStrip(){
-          main.textContent = ""; main.title = "";
+          main.textContent = ""; main.title = ""; main.style.flex = "";
           time.textContent = ""; time.title = ""; time.style.display = "none";
-          if (main.parentElement) main.parentElement.style.display = "none";
+          /* round80: display:none で潰すとストリップの占有高（37.11px）が
+             .tt-fill（固定高 flex column）の flex:1 グリッドに流れ込み、
+             全時限セルが縦に伸びる（康裕実機 2026-12-21 20:53、授業終了後
+             の自分の時間割だけ青学サイズ化。友だちシートにはストリップが
+             無いので正常サイズ）。場所は確保したまま visibility で消し、
+             セル寸法を表示時と常に一致させる（#strip-reserve-fix）。 */
+          if (strip){ strip.style.display = ""; strip.style.visibility = "hidden"; }
           setNsTarget(null);
         }
         function roomOf(c, dateStr){
@@ -9629,7 +10163,7 @@ window.__loadScriptOnce = function(src){
           time.textContent = room;
           time.title = room;
           time.style.display = room ? "" : "none";
-          if (main.parentElement) main.parentElement.style.display = "";
+          if (strip){ strip.style.display = ""; strip.style.visibility = ""; }
           setNsTarget(c);
         }
         if (TODAY_IDX < 0){ hideStrip(); return; }
@@ -10092,9 +10626,9 @@ function __splitGrading(rows){
             var mi = ord;
             var cur = __weekCur(mi);
             var sv = sessState[code][mi] || "";
-            var auto = (!sv && geoEnabled && geoPerCourse[code] !== false) ? autoRecordFor(code, mi) : null;
+            var auto = (!sv) ? autoRecordFor(code, mi) : null; /* round82f: 表示は記録の有無だけ（ON/OFF連動を廃止） */
             if (auto){
-              return extra.concat(['<li class="sess has-auto'+(cur?' cur':"")+'" data-sess="'+mi+'" role="button" tabindex="0" aria-label="第'+it.kai+'回は豊洲キャンパスにいた記録から自動で「'+SESS_LABEL[auto.kind]+'」と記録されています（タップで本人記録に直せます）"><span class="wn">'+it.kai+'</span><span>'+esc(topic)+'</span>'+(cur?'<span class="thisweek">今週</span>':"")+'<span class="sess-chip s'+(auto.kind==="a"?"aa":"al")+'" data-chip="'+mi+'"'+(cur?' style="margin-left:6px"':"")+'>'+GEO_AUTO_LABEL[auto.kind]+'</span></li>']);
+              return extra.concat(['<li class="sess has-auto'+(cur?' cur':"")+'" data-sess="'+mi+'" role="button" tabindex="0" aria-label="第'+it.kai+'回は豊洲キャンパスにいた記録から自動で「'+SESS_LABEL[auto.kind]+'」と記録されています（タップで本人記録に直せます）"><span class="wn">'+it.kai+'</span><span>'+esc(topic)+'</span>'+(cur?'<span class="thisweek">今週</span>':"")+'<span class="sess-chip s'+(auto.kind==="a"?"aa":auto.kind==="l"?"al":"ax")+'" data-chip="'+mi+'"'+(cur?' style="margin-left:6px"':"")+'>'+GEO_AUTO_LABEL[auto.kind]+'</span></li>']);
             }
             return extra.concat(['<li class="sess'+(cur?' cur':"")+'" data-sess="'+mi+'" role="button" tabindex="0" aria-label="第'+it.kai+'回の出欠を記録（タップで 出席→遅刻→欠席→休講→未記録）"><span class="wn">'+it.kai+'</span><span>'+esc(topic)+'</span>'+(cur?'<span class="thisweek">今週</span>':"")+'<span class="sess-chip '+(sv?("s"+sv):"")+'" data-chip="'+mi+'"'+(cur?' style="margin-left:6px"':"")+'>'+(sv?SESS_LABEL[sv]:"未記録")+'</span></li>']);
           }).reduce(function(a,b){ return a.concat(b); }, []).join("");
@@ -10165,8 +10699,8 @@ function __splitGrading(rows){
           '</ul>' +
           courseSchedHTML(c) +
           '<div class="panel"><div class="ph">成績評価</div>'+gradHtml+'</div>' +
-          '<div class="panel"><div class="ph">授業計画 <span class="weekpill">'+curWeekFor(c.term)+'週目</span></div>'+planHtml+
-            (geoAutos.some(function(d){ return d.code===code && geoEnabled && geoPerCourse[code] !== false; }) ? '<p class="src-note" style="margin-top:10px;line-height:1.75"><b>出席（自動記録）</b>＝豊洲キャンパスにいた記録で埋まった回<br>違ったらその回をタップで修正（本人記録が優先）<br>確定は不要</p>' : '') +
+          '<div class="panel"><div class="ph">授業計画 <span class="weekpill">'+curWeekDisplayFor(c)+'週目</span></div>'+planHtml+
+            (geoAutos.some(function(d){ return d.code===code; }) ? '<p class="src-note" style="margin-top:10px;line-height:1.75"><b>出席（自動記録）</b>＝豊洲キャンパスにいた記録で埋まった回<br>違ったらその回をタップで修正（本人記録が優先）<br>確定は不要</p>' : '') +
             '<p class="src-note" style="margin-top:8px">この授業は全'+sessionItems(c).length+'回です' + (function(){ var pi = planItems(c); var np = 0, nn = 0; pi.forEach(function(x){ if (x.kind === "p") np++; if (x.kind === "n") nn++; }); var t = ""; if (np) t += "。部の概要" + np + "件"; if (nn) t += (np ? "と" : "。") + "備考" + nn + "件"; if (t) t += "は授業回数に含めていません"; return t; })() + '。進行は休講・補講で前後します。各回をタップすると、その回だけの出欠を記録できます。</p>' + (planConf(c) === 'unresolved' ? '<p class="src-note" style="margin-top:8px">この科目はシラバスの記載形式のため、授業内容と開催回の対応が確定していません。出欠は開催順に記録されます。</p>' : '') + '</div>' +
           (function(){
             var nf = {};
@@ -10269,6 +10803,7 @@ function __splitGrading(rows){
               touchSess(code, idx);
               attState[code] = sessCounts(code);
               geoAutos = geoAutos.filter(function(d){ return !(d.code === code && d.sessIdx === idx); });
+              if (!val) markAttDeleted(code, idx); /* round82f: 明示クリアは削除印を残す（自動記録の保持ブロックをすり抜けさせない） */
               try { if (typeof __save === "function") __save(); } catch (e) {}
              
               root.classList.remove("on");
@@ -10284,7 +10819,7 @@ function __splitGrading(rows){
           function cycle(){
             if (li.__lpSuppress && Date.now() - li.__lpSuppress < 700){ li.__lpSuppress = 0; return; }
             var code2 = curCourse.code; var idx = parseInt(li.getAttribute("data-sess"), 10);
-            var auto = (!sessState[code2][idx] && geoEnabled && geoPerCourse[code2] !== false) ? autoRecordFor(code2, idx) : null;
+            var auto = (!sessState[code2][idx]) ? autoRecordFor(code2, idx) : null; /* round82f: 表示・操作は記録の有無だけ（ON/OFF連動を廃止） */
             if (auto){
               /* Fixing an auto-filled row: the tap advances from the auto value and the
                  result becomes a manual record (absolute). The auto entry is consumed,
@@ -10319,7 +10854,7 @@ function __splitGrading(rows){
               var idx3 = parseInt(li.getAttribute("data-sess"), 10);
               var code3 = curCourse.code;
               var sv3 = sessState[code3][idx3] || "";
-              var au3 = (!sv3 && geoEnabled && geoPerCourse[code3] !== false) ? autoRecordFor(code3, idx3) : null;
+              var au3 = (!sv3) ? autoRecordFor(code3, idx3) : null; /* round82f: 表示・操作は記録の有無だけ */
               openSessPick(code3, idx3, sv3 || (au3 ? au3.kind : ""));
             }, 480);
           });
@@ -10815,6 +11350,7 @@ function __splitGrading(rows){
         touchSess(code, s.planIdx);
         attState[code] = sessCounts(code);
         geoAutos = geoAutos.filter(function(d){ return !(d.code===code && d.sessIdx===s.planIdx); });
+        if (!next) markAttDeleted(code, s.planIdx); /* round82f: 明示クリアは削除印を残す */
         renderSem(code);
        
       }
@@ -11039,6 +11575,7 @@ function __splitGrading(rows){
         ["国際部", "t-honbu", "本部棟4階（豊洲）。TEL 03-5859-7140"]
       ];
       var tabMapSelId = null;
+      function tabHasFrame(key){ return !!document.querySelector('#tabmap-stage .map-hl[data-bldg="' + key + '"]'); }
       function tabChip(id, label, search){
         return '<button type="button" data-tchip="' + id + '" data-tsearch="' + esc(String(search).toLowerCase()) + '">' + esc(label) + '</button>';
       }
@@ -11054,7 +11591,7 @@ function __splitGrading(rows){
           btn.addEventListener("click", function(){
             var f = TAB_FACS[i];
             if (Array.isArray(f[1])) selectTabMapMulti("f" + i, f[1], f[0], f[2] + " ― 全ての設置場所が地図上で同時に枠表示されています");
-            else selectTabMap("f" + i, f[1], f[0], f[2] + (String(f[1]).indexOf("t-") === 0 ? " ― 豊洲の公式マップはアクセス図のため、建物の枠表示はありません" : " ― 地図上で枠表示されています"));
+            else selectTabMap("f" + i, f[1], f[0], f[2] + (tabHasFrame(f[1]) ? " ― 地図上で枠表示されています" : " ― 建物の枠表示はありません"));
           });
         });
       })();
@@ -11145,17 +11682,17 @@ function __splitGrading(rows){
         var f = item.f, i = item.i;
         if (tabMapCampus !== "yotsuya") setTabMapCampus("yotsuya");
         if (Array.isArray(f[1])) applyTabMapSelection("f" + i, f[1], f[0], f[2] + " ― 全ての設置場所が地図上で同時に枠表示されています", true);
-        else applyTabMapSelection("f" + i, [f[1]], f[0], f[2] + (String(f[1]).indexOf("t-") === 0 ? " ― 豊洲の公式マップはアクセス図のため、建物の枠表示はありません" : " ― 地図上で枠表示されています"), true);
+        else applyTabMapSelection("f" + i, [f[1]], f[0], f[2] + (tabHasFrame(f[1]) ? " ― 地図上で枠表示されています" : " ― 建物の枠表示はありません"), true);
         var st = document.getElementById("tabmap-room-status");
         if (st){ st.textContent = "見つかりました：" + f[0] + "（" + f[2] + "）"; st.className = "tabmap-room-status ok"; }
       }
       /* ---------- classroom-number search (map tab) ----------
          Same judgement as the course-detail map: a room token is parsed by
-         parseRoomToken (6-502 -> 6号館 5階, 紀-304 -> 紀尾井坂ビル), and the
+         parseRoomToken (大宮2号館1415 -> 大宮 2号館 1415教室), and the
          result drives the tab's existing highlight + banner + scroll, just
          like tapping a building chip. Notation slack is absorbed up front:
-         full-width digits/hyphens, no hyphen (6502 / 12502), 紀304,
-         6号館502, and a trailing 教室. A building that is not on the
+         full-width digits/hyphens, no hyphen, 6号館502,
+         and a trailing 教室. A building that is not on the
          official map (not in TAB_BLDGS / no overlay) is reported as not
          found — another building is never lit as a guess. */
       function normalizeRoomQuery(raw){
@@ -11210,7 +11747,7 @@ function __splitGrading(rows){
         var seen = {}, out = [];
         function pushParsed(p){ if (p && !seen[p.token]){ seen[p.token] = 1; out.push(p); } }
         function pushRoomText(txt){
-          (String(txt || "").match(/(\d{1,2}|紀)-\d{3}/g) || []).forEach(function(tok){ pushParsed(parseRoomToken(tok)); });
+          (String(txt || "").match(/(\d{1,2})-\d{3}/g) || []).forEach(function(tok){ pushParsed(parseRoomToken(tok)); });
         }
         COURSES.forEach(function(c){
           roomsOfCourse(c, c.room).forEach(pushParsed);
@@ -11328,7 +11865,7 @@ function __splitGrading(rows){
         var sub = document.getElementById("tabmap-target-sub");
         if (room && sub){
           room.textContent = p.label;
-          sub.textContent = "教室番号 " + r.token + (p.key.indexOf("t-") === 0 || p.key === "toyosu" ? " ― 豊洲の公式マップはアクセス図のため、建物の枠表示はありません" : " ― 地図上で枠表示されています");
+          sub.textContent = "教室番号 " + r.token + (tabHasFrame(p.key) ? " ― 地図上で枠表示されています" : " ― 建物の枠表示はありません");
         }
         var ki = document.getElementById("tabmap-ki-note");
         if (ki) ki.hidden = true;
@@ -11367,7 +11904,7 @@ function __splitGrading(rows){
         var st = document.getElementById("tabmap-mejiro-status");
         if (st){
           if (tabMejiroSel && MEJIRO_INFO[tabMejiroSel]) st.innerHTML = MEJIRO_INFO[tabMejiroSel];
-          else st.textContent = "建物を選ぶと、場所と情報が表示されます。";
+          else st.textContent = "";
         }
       }
       /* tab full-screen zoom — same pattern as the sheet's openMapFull,
@@ -11444,7 +11981,11 @@ function __splitGrading(rows){
 
       /* ---------- calendar ---------- */
       var CAL_MONTHS = [ {y:2026,m:3}, {y:2026,m:4}, {y:2026,m:5}, {y:2026,m:6}, {y:2026,m:7}, {y:2026,m:8}, {y:2026,m:9}, {y:2026,m:10}, {y:2026,m:11}, {y:2027,m:0}, {y:2027,m:1}, {y:2027,m:2} ];
-      var calIdx = 7, calSel = "2026-11-17";
+      /* 「今日」は端末の実日付（開発用の固定日付は全廃・2026-12-29）。
+         初期表示月と初期選択日は実日付から決める。 */
+      var __calNow = new Date();
+      var __calTodayDs = __calNow.getFullYear() + "-" + String(__calNow.getMonth() + 1).padStart(2, "0") + "-" + String(__calNow.getDate()).padStart(2, "0");
+      var calIdx = (function(){ for (var i = 0; i < CAL_MONTHS.length; i++){ if (CAL_MONTHS[i].y === __calNow.getFullYear() && CAL_MONTHS[i].m === __calNow.getMonth()) return i; } return CAL_MONTHS.length - 1; })(), calSel = __calTodayDs;
       function dstr(y,m,d){ return y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"); }
       /* 芝浦工業大学 公式「学部 学年暦(2026年度)」の全日分類を反映。
          授業期間: 春学期 2026-04-14〜07-28 / 秋学期 2026-09-26〜2027-01-25。
@@ -11518,7 +12059,7 @@ function __splitGrading(rows){
           var ds = dstr(y,m,dayNum);
           var dow = new Date(y,m,dayNum).getDay();
           var cl = classify(ds,dow)[0];
-          cells.push('<button class="d c-'+cl.split(" ")[0]+(cl.indexOf("makeup")>=0?" c-makeup":"")+(dim?" dim":"")+(ds==="2026-11-17"?" today":"")+(ds===calSel?" sel":"")+'" data-ds="'+ds+'">'+dayNum+'</button>');
+          cells.push('<button class="d c-'+cl.split(" ")[0]+(cl.indexOf("makeup")>=0?" c-makeup":"")+(dim?" dim":"")+(ds===__calTodayDs?" today":"")+(ds===calSel?" sel":"")+'" data-ds="'+ds+'">'+dayNum+'</button>');
           if (i>=startDow+daysIn+6) break;
         }
         document.getElementById("cal-grid").innerHTML = html + cells.join("");
@@ -11529,7 +12070,7 @@ function __splitGrading(rows){
             var dow = new Date(parts[0], parts[1]-1, parts[2]).getDay();
             var info = classify(calSel, dow);
             var calDetail = document.getElementById("cal-detail");
-            calDetail.innerHTML = "<b>"+parts[0]+"年"+parts[1]+"月"+parts[2]+"日（"+"日月火水木金土"[dow]+"）</b> ― "+info[1]+(calSel==="2026-11-17"?"（今日・シナリオ日）":"");
+            calDetail.innerHTML = "<b>"+parts[0]+"年"+parts[1]+"月"+parts[2]+"日（"+"日月火水木金土"[dow]+"）</b> ― "+info[1]+(calSel===__calTodayDs?"（今日）":"");
             calDetail.style.display = "block";
             renderCal();
           });
@@ -19079,7 +19620,7 @@ function __splitGrading(rows){
           function(b){ return b.getAttribute("data-view") || b.id || ""; }); } catch (e) {}
         return { v: 1, inTT: IN_TT.slice(), placed: PLACED, pseq: PLACESEQ, placeSeq: placeSeq,
           placedRecs: __placedRecs,
-          ov: ov, sess: sessState, attRec: collectAttRec(), attDel: attDel, attModel: 2, sessTs: sessTs,
+          ov: ov, sess: sessState, attRec: collectAttRec(), attDel: attDel, attBlock: attBlock, attModel: 2, sessTs: sessTs,
           geo: { e: geoEnabled, per: geoPerCourse, autos: geoAutos, v: 2 },
           prof: prof, ttMaxP: TT_MAXP, ttShowSat: TT_SHOW_SAT, ttShowOd: TT_SHOW_OD,
           tasks: tasks, taskSeq: taskSeq, taskManualIds: taskManualIds, taskHistory: taskHistory,
@@ -19107,6 +19648,7 @@ function __splitGrading(rows){
       function __repArr(dst, src){ dst.length = 0; Array.prototype.push.apply(dst, src); }
       function __repObj(dst, src){ Object.keys(dst).forEach(function(k){ delete dst[k]; }); Object.keys(src).forEach(function(k){ dst[k] = src[k]; }); }
       function __persistRestore(){
+        if (typeof window.__ttBootFsKey === "undefined") { try { window.__ttBootFsKey = __fsKey(); } catch (e) { window.__ttBootFsKey = null; } }
         var d = null;
         try { var raw = localStorage.getItem(__fsKey()); if (raw) d = JSON.parse(raw); } catch (e) {}
         if (!d || d.v !== 1) { __save(); return; }
@@ -19173,8 +19715,8 @@ function __splitGrading(rows){
         } catch (e) {}
         try { if (d.sess) __repObj(sessState, d.sess); } catch (e) {}
         try {
-          if (d.attModel === 2 && d.attRec){ attRec = d.attRec; attDel = d.attDel || {}; }
-          else if (d.attModel !== 2){ sessState = {}; attRec = {}; attDel = {}; /* 旧形式の出欠はテストデータのため破棄（ユーザー決定 2026-12-06） */ }
+          if (d.attModel === 2 && d.attRec){ attRec = d.attRec; attDel = d.attDel || {}; attBlock = d.attBlock || {}; }
+          else if (d.attModel !== 2){ sessState = {}; attRec = {}; attDel = {}; attBlock = {}; /* 旧形式の出欠はテストデータのため破棄（ユーザー決定 2026-12-06） */ }
         } catch (e) {}
         try {
           if (d.geo) {
@@ -19434,6 +19976,10 @@ function __splitGrading(rows){
               var mg = mergeAttRecs((cur && cur.attModel === 2) ? (cur.attRec || {}) : {}, (d.attModel === 2) ? (d.attRec || {}) : {},
                                      (cur && cur.attModel === 2) ? (cur.attDel || {}) : {}, (d.attModel === 2) ? (d.attDel || {}) : {});
               d.attRec = mg.rec; d.attDel = mg.del; d.attModel = 2;
+              /* round82f: 本人明示削除の印（attBlock）も端末間で引き継ぐ（新しい方を残す） */
+              var blk = {};
+              [((cur && cur.attBlock) || {}), (d.attBlock || {})].forEach(function(m){ Object.keys(m).forEach(function(k){ if (!blk[k] || m[k] > blk[k]) blk[k] = m[k]; }); });
+              d.attBlock = blk;
             }
           } catch (e) {}
           if (cur) Object.keys(__syncStrip).forEach(function(k){ if (d[k] === undefined && cur[k] !== undefined) d[k] = cur[k]; });
@@ -19450,6 +19996,10 @@ function __splitGrading(rows){
           try { if (typeof window.__ttSnapLift === "function") window.__ttSnapLift(); } catch (e) {}
           __persistRestore();
           __fsRerender();
+          /* suspect (3): プルで geoEnabled が復元されてもネイティブ側へ
+             伝わらないとフェンスが張られない。取り込み直後に同期し、
+             保存プレゼンスの後追い判定もここで走らせる。 */
+          try { nativeGeoSync(); processStoredPresence(); } catch (e) {}
           return true;
         } catch (e) { return false; }
       };
@@ -19527,6 +20077,8 @@ function __splitGrading(rows){
       renderGeoChip(); renderGeoSettings();
       geoBootCheck();
       nativeGeoSync();
+      processStoredPresence();
+      setInterval(geoPeriodStartTick, 60 * 1000);
       syncTaskNotifs(); /* ネイティブ：復元された課題のリマインドを予約し直す（許可済みのときだけ） */
       setInterval(webNotifTick, 30000); /* Web：開いている間のリマインド通知チェック */
       setTimeout(webNotifTick, 5000);
@@ -20151,6 +20703,53 @@ html, body{ overflow-x:hidden !important; }
           __activityMarked = mark;
           await setDoc(doc(db, "users", user.uid, "activity", key), { ts: serverTimestamp() });
           try { localStorage.setItem(lsKey, key); } catch (e) { /* 控えの保存失敗は無視 */ }
+        } catch (e) { /* 計測の失敗で本体を止めない */ }
+      }
+
+      /* ---------- 計測：使用時間（2026-12-14・round58 追加） ----------
+         ログイン中、画面が前面（visible）にある間だけ経過秒数を数え、
+         users/{uid}/activity/{YYYY-MM-DD} の sec へ加算する。記録するのは
+         「その日に前面で使った合計秒数」だけ（位置情報・操作内容・閲覧
+         履歴は記録しない）。5秒ごとの tick で、直前 tick からの差分が
+         15秒以内のときだけ加算する（スリープやタイマー抑制で空いた区間は
+         使っていないものとして数えない）。30秒たまるごと、背面へ移る
+         とき、ページを閉じるときに書き込む。失敗しても本体の動作は
+         止めない（ルール未対応の環境では無音で諦め、次回に回す）。 */
+      let __usageUid = "";
+      let __usagePending = 0;
+      let __usageLastTick = 0;
+      let __usageTimer = null;
+      let __usageFlushing = false;
+      function __usageDayKey(d) {
+        return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+      }
+      async function __usageFlush() {
+        if (__usageFlushing || !__usageUid || !db) return;
+        const sec = Math.floor(__usagePending);
+        if (sec < 1) return;
+        __usagePending -= sec;
+        __usageFlushing = true;
+        try {
+          await setDoc(doc(db, "users", __usageUid, "activity", __usageDayKey(new Date())), { sec: increment(sec) }, { merge: true });
+        } catch (e) { __usagePending += sec; /* 失敗分は次回の書き込みに回す */ }
+        __usageFlushing = false;
+      }
+      function startUsageTimer(user) {
+        try {
+          if (!user || !user.uid || !db) return;
+          if (__usageUid && __usageUid !== user.uid) __usagePending = 0;
+          __usageUid = user.uid;
+          if (__usageTimer) return;
+          __usageLastTick = Date.now();
+          __usageTimer = setInterval(() => {
+            try {
+              const now = Date.now();
+              const delta = (now - __usageLastTick) / 1000;
+              __usageLastTick = now;
+              if (document.visibilityState === "visible" && delta > 0 && delta <= 15) __usagePending += delta;
+              if (__usagePending >= 30) __usageFlush();
+            } catch (e) { /* 計測の失敗で本体を止めない */ }
+          }, 5000);
         } catch (e) { /* 計測の失敗で本体を止めない */ }
       }
 
@@ -21966,6 +22565,8 @@ return { ok: false, reason: deniedOrError(e)};
             applyLoggedIn(user, data);
             /* 計測（2026-12-05）：今日のアクティブを記録する（失敗は無音） */
             recordDailyActivity(user);
+            /* 計測（round58）：使用時間の計測を開始する（失敗は無音） */
+            startUsageTimer(user);
             /* 所属（grade / faculty）が未保存なら、初回設定シートを強制表示する。
                あわせて、ドキュメントが作られたばかりの初回ログインでは、端末側
                プロフィールの移行で所属が埋まっていても必ずシートを出す
@@ -22042,6 +22643,13 @@ return { ok: false, reason: deniedOrError(e)};
         document.addEventListener("visibilitychange", () => {
           try { if (!document.hidden && auth && auth.currentUser) recordDailyActivity(auth.currentUser); } catch (e) { /* 計測の失敗で本体を止めない */ }
         });
+
+        /* 計測（round58）：背面へ移るとき・ページを閉じるときに、使用時間の
+           未書き込み分を activity へ流す（ベストエフォート・失敗は無音） */
+        document.addEventListener("visibilitychange", () => {
+          try { if (document.hidden) __usageFlush(); } catch (e) { /* 計測の失敗で本体を止めない */ }
+        });
+        window.addEventListener("pagehide", () => { try { __usageFlush(); } catch (e) { /* 計測の失敗で本体を止めない */ } });
 
         const loginBtn = el("btn-google-login");
         if (loginBtn) loginBtn.addEventListener("click", async () => {
@@ -22188,9 +22796,22 @@ return { ok: false, reason: deniedOrError(e)};
   if (window.__ttBootHold && typeof window.__ensureLight === 'function') {
     try { window.__ensureLight().catch(function(){}); } catch (e) {}
   }
+  /* 起動高速化（2026-12-21 round76）：端末内 fullstate（uid マーカーの
+     アカウント分）が完全で、本編の初回描画がその科目セルを既に描いて
+     いるなら、その描画はスナップショットと同等の確度があるとして、
+     プル＋カタログ到着を待たずにスプラッシュを解除する。従来は
+     スナップショットが無い／版数不一致の起動がすべてこの経路に落ち、
+     実機で約3.5〜4秒スプラッシュが保持されていた。ゲスト（マーカー
+     無し）では __ttLocalStateOk が立たないため従来どおり。 */
+  function gridDrawn(){
+    try {
+      var g = document.getElementById('tt-grid');
+      return !!(g && g.querySelector('.cell.course'));
+    } catch (e) { return false; }
+  }
   var iv = setInterval(function() {
     var ready = window.__ttBootHold
-      ? ((window.__syncPullDone === true && window.__lightMerged) || window.__fbAccount === null || Date.now() - t0 > 3500)
+      ? ((window.__syncPullDone === true && window.__lightMerged) || window.__fbAccount === null || Date.now() - t0 > 3500 || (window.__ttLocalStateOk && window.__ttBootFsKey && window.__ttBootFsKey !== "mikata-fullstate-v1" && gridDrawn()))
       : (typeof window.__fbAccount !== 'undefined' || Date.now() - t0 > 1200);
     if (ready){
       clearInterval(iv);
@@ -22845,6 +23466,110 @@ window.__catChip = function(c){
 #sheet-friend .cell.course .cn.f-m{ font-size:10.6px !important; }
 #sheet-friend .cell.course .cn.f-s{ font-size:9.6px !important; line-height:1.26 !important; letter-spacing:-.02em; }
 </style>
+<script id="app-update-check">
+/* round82b (2026-12-22): アプリ内アップデート告知。起動後に本番オリジンの
+   /version.json（{latestVersion, minVersion, storeUrl}）と自分の版を比べて、
+   新しい版があればダイアログを出す。minVersion 未満は強制（「後で」無し）。
+   任意モードで「後で」/「アップデートする」を押したら、その版は24時間出さない。
+   取得失敗・Web表示・版が取れないときは黙って何もしない（ログイン等には一切触らない）。
+   自分の版は Capacitor App プラグインがあればそれを優先し、無ければ同梱の
+   __APP_VERSION（パッケージの MARKETING_VERSION と一致させること）。
+   round82c (2026-12-23): 取得は CapacitorHttp プラグイン経由を優先する。
+   本番オリジンは /version.json に Access-Control-Allow-Origin を返さない
+   （実物確認済み）ため、素の fetch は WebView（capacitor://localhost）から
+   CORS で必ず落ちる。プラグイン経由はネイティブHTTPで CORS の対象外。
+   グローバルパッチ（CapacitorHttp enabled）は従来どおり OFF のまま、
+   iCal と同じ「プラグインAPIを直接呼ぶ」形。プラグインが無い環境では
+   素の fetch にフォールバックする。 */
+window.__APP_VERSION = "1.0";
+(function(){
+  var started = false;
+  function parseV(v){ return String(v || "").split(".").map(function(x){ var n = parseInt(x, 10); return isNaN(n) ? 0 : n; }); }
+  function cmpV(a, b){ var x = parseV(a), y = parseV(b), n = Math.max(x.length, y.length); for (var i = 0; i < n; i++){ var d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; }
+  function ownVersion(){
+    try {
+      var App = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+      if (App && typeof App.getInfo === "function"){
+        return App.getInfo().then(function(info){ return (info && info.version) || window.__APP_VERSION || null; }, function(){ return window.__APP_VERSION || null; });
+      }
+    } catch (e) {}
+    return Promise.resolve(window.__APP_VERSION || null);
+  }
+  function showDialog(cfg, force){
+    if (document.getElementById("app-update-overlay")) return;
+    var ov = document.createElement("div");
+    ov.id = "app-update-overlay";
+    ov.setAttribute("style", "position:fixed;inset:0;z-index:2147483000;background:rgba(20,16,20,.55);display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;");
+    var card = document.createElement("div");
+    card.setAttribute("style", "background:#fff;color:#22222a;border-radius:16px;max-width:340px;width:100%;padding:24px 20px 18px;box-sizing:border-box;font-family:-apple-system,'Hiragino Kaku Gothic ProN',sans-serif;box-shadow:0 12px 40px rgba(0,0,0,.3);");
+    var h = document.createElement("div");
+    h.textContent = "アップデートのお知らせ";
+    h.setAttribute("style", "font-size:17px;font-weight:700;margin:0 0 10px;");
+    var p = document.createElement("p");
+    p.textContent = "新しいバージョンがあります。より快適に使うために、アップデートをお願いします。";
+    p.setAttribute("style", "font-size:14px;line-height:1.7;margin:0 0 20px;color:#44444e;");
+    var btnU = document.createElement("button");
+    btnU.type = "button";
+    btnU.textContent = "アップデートする";
+    btnU.setAttribute("style", "display:block;width:100%;padding:13px 0;border:none;border-radius:10px;background:#008482;color:#fff;font-size:15px;font-weight:700;cursor:pointer;");
+    card.appendChild(h); card.appendChild(p); card.appendChild(btnU);
+    var snooze = function(){
+      try { localStorage.setItem("mikata-update-snooze-v1", JSON.stringify({ v: cfg.latestVersion, ts: Date.now() })); } catch (e) {}
+    };
+    btnU.addEventListener("click", function(){
+      try { window.open(cfg.storeUrl, "_blank"); } catch (e) {}
+      if (!force){ snooze(); if (ov.parentNode) ov.parentNode.removeChild(ov); }
+    });
+    if (!force){
+      var btnL = document.createElement("button");
+      btnL.type = "button";
+      btnL.textContent = "後で";
+      btnL.setAttribute("style", "display:block;width:100%;padding:11px 0;margin-top:8px;border:none;border-radius:10px;background:transparent;color:#666670;font-size:14px;cursor:pointer;");
+      btnL.addEventListener("click", function(){ snooze(); if (ov.parentNode) ov.parentNode.removeChild(ov); });
+      card.appendChild(btnL);
+    }
+    ov.appendChild(card);
+    document.body.appendChild(ov);
+  }
+  function fetchCfg(){
+    var url = "https://shibaura-no-mikata.sophianlife.workers.dev/version.json?t=" + Date.now();
+    try {
+      var p = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+      if (p && typeof p.request === "function"){
+        return p.request({ url: url, method: "GET", connectTimeout: 5000, readTimeout: 5000 }).then(function(r){
+          if (!r || typeof r.status !== "number" || r.status < 200 || r.status >= 300) throw new Error("http");
+          return (typeof r.data === "string") ? JSON.parse(r.data) : r.data;
+        });
+      }
+    } catch (e) {}
+    return fetch(url, { cache: "no-store" }).then(function(r){ if (!r.ok) throw new Error("http"); return r.json(); });
+  }
+  function check(){
+    if (started) return; started = true;
+    var cap = window.Capacitor;
+    if (!cap || typeof cap.isNativePlatform !== "function" || !cap.isNativePlatform()) return;
+    ownVersion().then(function(own){
+      if (!own) return;
+      fetchCfg()
+        .then(function(cfg){
+          if (!cfg || !cfg.latestVersion || !cfg.storeUrl) return;
+          var force = cfg.minVersion ? (cmpV(own, cfg.minVersion) < 0) : false;
+          if (!force && cmpV(own, cfg.latestVersion) >= 0) return;
+          if (!force){
+            try {
+              var s = JSON.parse(localStorage.getItem("mikata-update-snooze-v1") || "null");
+              if (s && s.v === cfg.latestVersion && (Date.now() - (s.ts || 0)) < 86400000) return;
+            } catch (e) {}
+          }
+          showDialog(cfg, force);
+        })
+        .catch(function(){});
+    });
+  }
+  if (document.readyState === "complete") setTimeout(check, 1800);
+  else window.addEventListener("load", function(){ setTimeout(check, 1800); });
+})();
+</script>
 </body>
 </html>
 

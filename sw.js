@@ -6,7 +6,7 @@
 // - VERSION v1 (shell preview). Bump VERSION manually whenever index.html
 //   changes and the old cache must be dropped.
 // - Precache adds ./splash.jpg and ./map-placeholder.png (both exist here).
-const VERSION = "v12";
+const VERSION = "v16";
 const CACHE_NAME = "shibaura-" + VERSION;
 
 const PRECACHE_URLS = [
